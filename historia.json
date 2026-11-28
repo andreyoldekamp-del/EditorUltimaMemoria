@@ -3,7 +3,7 @@
     "titulo": "Última Memória",
     "autor": "Autor"
   },
-  "atualizadoEm": 1795877948491,
+  "atualizadoEm": 1795885595609,
   "capitulos": {
     "cap_1": {
       "titulo": "Capítulo 1 - Tempestade.",
@@ -197,6 +197,14 @@
       "caracteristicas": [],
       "imagemUrl": "",
       "biografia_xhtml": "<p>Irmão mais velha de Teddy, mora em nova York, é casada</p>"
+    },
+    {
+      "id": "char_1795885591893",
+      "nome": "Samuel",
+      "papel": "Secundário",
+      "caracteristicas": [],
+      "imagemUrl": "",
+      "biografia_xhtml": "<p>Bio...</p>"
     }
   ],
   "dicionarioRef": "dicionario_global.json"
