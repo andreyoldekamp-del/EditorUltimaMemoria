@@ -261,7 +261,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>NEW 3.2 - EEgg-</span></h1>
+    <h1>SYS_GRAPHZO // <span>NEONV3.1 - EEgg-Lotta</span></h1>
     <div id="lastSavedBadge">🕒 Pronto para edição</div>
   </div>
 
@@ -296,8 +296,9 @@
       <label class="chk-inline">
         <input type="checkbox" id="toggleAutoProximo" checked> ⏭️ Auto-cap
       </label>
-      <button type="button" onclick="irParaFimTexto()" title="Ir para o fim do texto">⟱</button>
-      <button type="button" onclick="irParaInicioTexto()" title="Ir para o início do texto">⟰</button>
+      <button type="button" onclick="irParaInicioTexto()" title="Ir para o início do texto">⟱</button>
+      <button type="button" onclick="irParaFimTexto()" title="Ir para o fim do texto">⟰</button>
+	  <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Confortaa ao texto todo">𝐀𝒶</button>
     </span>
   </div>
 </div>
@@ -530,6 +531,36 @@ function badge(texto, cor){
   const el = $("lastSavedBadge");
   el.textContent = texto;
   el.style.color = cor || "var(--success)";
+}
+
+/* ---------- ORDENAÇÃO DE CAPÍTULOS ---------- */
+function extrairNumeroCapitulo(cap, idFallback){
+  const texto = String(cap?.titulo || "");
+  const m = texto.match(/(?:cap[íi]tulo|chapter|kapter)\s*([0-9]+|[IVXLCDM]+)\b/i);
+  if (m){
+    const raw = m[1].toUpperCase();
+    if (/^[0-9]+$/.test(raw)) return parseInt(raw, 10);
+    const romano = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
+    let total = 0;
+    for (let i = 0; i < raw.length; i++){
+      const atual = romano[raw[i]] || 0;
+      const prox = romano[raw[i+1]] || 0;
+      total += atual < prox ? -atual : atual;
+    }
+    return total || 0;
+  }
+  const mId = String(idFallback || "").match(/^cap_?(\d+)$/i);
+  if (mId) return parseInt(mId[1], 10);
+  return Number.MAX_SAFE_INTEGER;
+}
+
+function obterIdsCapitulosOrdenados(){
+  return Object.keys(projetoLivro.capitulos).sort((a, b) => {
+    const na = extrairNumeroCapitulo(projetoLivro.capitulos[a], a);
+    const nb = extrairNumeroCapitulo(projetoLivro.capitulos[b], b);
+    if (na !== nb) return na - nb;
+    return String(projetoLivro.capitulos[a].titulo || "").localeCompare(String(projetoLivro.capitulos[b].titulo || ""));
+  });
 }
 
 /* ---------- CACHE LOCAL (IndexedDB) ---------- */
@@ -766,7 +797,6 @@ function configurarCabecalhoRetratil() {
   });
 }
 
-/* FUNÇÕES DE NAVEGAÇÃO RÁPIDA CORRIGIDAS */
 function irParaInicioTexto() {
   const editorContent = $("editorContent");
   const editorArea = $("editorArea");
@@ -775,7 +805,6 @@ function irParaInicioTexto() {
   bloqueioAutoScroll = agora() + 1500;
   editorContent.focus();
 
-  // Posiciona o cursor no início da primeira linha
   const range = document.createRange();
   const sel = window.getSelection();
   const primeiroNo = editorContent.firstChild || editorContent;
@@ -785,11 +814,9 @@ function irParaInicioTexto() {
   sel.removeAllRanges();
   sel.addRange(range);
 
-  // Rola tanto a janela quanto o container do editor para o topo
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (editorArea) editorArea.scrollTop = 0;
   
-  // Garante que o cabeçalho superior reapareça
   const topWrapper = $("topWrapper");
   if (topWrapper) topWrapper.classList.remove("hidden");
 }
@@ -799,11 +826,9 @@ function irParaFimTexto() {
   const editorArea = $("editorArea");
   if (!editorContent) return;
 
-  // Evita que o recurso "Auto-cap" pule para o próximo capítulo ao chegar no fim
   bloqueioAutoScroll = agora() + 1500;
   editorContent.focus();
 
-  // Posiciona o cursor no final da última linha
   const range = document.createRange();
   const sel = window.getSelection();
   range.selectNodeContents(editorContent);
@@ -811,9 +836,70 @@ function irParaFimTexto() {
   sel.removeAllRanges();
   sel.addRange(range);
 
-  // Rola a janela e o container do editor até o final do texto
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
   if (editorArea) editorArea.scrollTop = editorArea.scrollHeight;
+}
+
+/* ---------- APLICAR FONTE CONFORTAA (LIMPA TUDO E FORMATA CORRETAMENTE) ---------- */
+function aplicarFonteConfortaa(){
+  const editor = $("editorContent");
+  if (!editor) return;
+
+  // 1. Remove qualquer marcação de estilo/fonte interna obsoleta para resetar o texto
+  editor.querySelectorAll("span, font").forEach(el => {
+    const parent = el.parentNode;
+    while (el.firstChild) parent.insertBefore(el.firstChild, el);
+    parent.removeChild(el);
+  });
+
+  // Se não houver parágrafos (<p>), cria a partir das quebras de linha
+  let filhos = Array.from(editor.children).filter(el => el.tagName === "P");
+  if (filhos.length === 0 && (editor.textContent || "").trim()) {
+    const textoPuro = editor.innerHTML.replace(/<br\s*[\/]?>/gi, '\n');
+    const linhas = textoPuro.split('\n').map(l => l.trim()).filter(Boolean);
+    editor.innerHTML = "";
+    linhas.forEach((linha, idx) => {
+      const p = document.createElement("p");
+      p.id = capituloAtual + "_p" + (Date.now() + idx);
+      p.innerHTML = linha;
+      editor.appendChild(p);
+    });
+    filhos = Array.from(editor.children).filter(el => el.tagName === "P");
+  }
+
+  // Identifica se há algum título explícito no texto
+  const temTituloExplicito = filhos.some(f =>
+    /^(cap[íi]tulo|chapter|kapter)\b/i.test((f.textContent || "").trim())
+  );
+  let tituloMarcado = false;
+
+  // 2. Aplica a limpeza de estilo e reajusta cada parágrafo corretamente
+  filhos.forEach((el, idx) => {
+    el.removeAttribute("style");
+    
+    const txt = (el.textContent || "").trim();
+    const ehTituloPorTexto = /^(cap[íi]tulo|chapter|kapter)\b/i.test(txt);
+    const ehPrimeiroSemTitulo = idx === 0 && !temTituloExplicito;
+
+    el.style.fontFamily = "'Comfortaa', cursive, sans-serif";
+    el.style.marginBottom = "1em";
+
+    if (ehTituloPorTexto || (ehPrimeiroSemTitulo && !tituloMarcado)){
+      el.style.fontSize = "25px";
+      el.style.color = "#ebac54";
+      el.style.fontWeight = "bold";
+      el.style.lineHeight = "1.3";
+      tituloMarcado = true;
+    } else {
+      el.style.fontSize = "18px";
+      el.style.color = "#ffffff";
+      el.style.fontWeight = "normal";
+      el.style.lineHeight = "1.5";
+    }
+  });
+
+  aoDigitar();
+  toast("🎨 Formatação limpa e Comfortaa aplicada com sucesso!");
 }
 
 document.addEventListener("keydown", (e)=>{
@@ -1068,7 +1154,7 @@ function mudarAba(aba){
 function renderizarListaCapitulos(){
   const lista = $("chaptersList");
   lista.innerHTML = "";
-  const ids = Object.keys(projetoLivro.capitulos);
+  const ids = obterIdsCapitulosOrdenados();
   $("capCount").textContent = ids.length;
   ids.forEach(id=>{
     const cap = projetoLivro.capitulos[id];
@@ -1086,7 +1172,13 @@ function renderizarListaCapitulos(){
 
 function criarNovoCapitulo(){
   salvarCapituloAtualNaMemoria();
-  const n = Object.keys(projetoLivro.capitulos).length + 1;
+  const ids = Object.keys(projetoLivro.capitulos);
+  let maior = 0;
+  ids.forEach(id => {
+    const n = extrairNumeroCapitulo(projetoLivro.capitulos[id], id);
+    if (Number.isFinite(n) && n !== Number.MAX_SAFE_INTEGER && n > maior) maior = n;
+  });
+  const n = maior + 1;
   const id = "cap_" + agora();
   projetoLivro.capitulos[id] = {
     titulo: `Capítulo ${n}`,
@@ -1103,12 +1195,12 @@ function criarNovoCapitulo(){
 }
 
 function deletarCapituloAtual(){
-  const ids = Object.keys(projetoLivro.capitulos);
+  const ids = obterIdsCapitulosOrdenados();
   if (ids.length <= 1) return toast("É preciso manter ao menos um capítulo.");
   if (!confirm(`Excluir "${projetoLivro.capitulos[capituloAtual].titulo}"?`)) return;
   const idx = ids.indexOf(capituloAtual);
   delete projetoLivro.capitulos[capituloAtual];
-  const restantes = Object.keys(projetoLivro.capitulos);
+  const restantes = obterIdsCapitulosOrdenados();
   capituloAtual = restantes[Math.min(idx, restantes.length-1)];
   marcarProjetoAlterado();
   renderizarListaCapitulos();
@@ -1162,7 +1254,7 @@ function configurarAutoProximoCapitulo(){
       if (agora() - ultimaDigitacao < 1500) return;
       const aindaNoFim = area.scrollTop + area.clientHeight >= area.scrollHeight - 24;
       if (!aindaNoFim) return;
-      const ids = Object.keys(projetoLivro.capitulos);
+      const ids = obterIdsCapitulosOrdenados();
       const i = ids.indexOf(capituloAtual);
       if (i === -1) return;
       if (i >= ids.length - 1){ toast("📕 Fim do livro."); bloqueioAutoScroll = agora() + 3000; return; }
