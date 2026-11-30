@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO //V10.2 - Fluxo Contínuo</title>
+<title>GraphZO //V10.3 - EEgg-Lotta (Dicionário Persistente)</title>
 <!-- Importação da fonte Comfortaa -->
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -314,6 +314,25 @@
   }
   .modal-imagem-fechar:hover{background:var(--accent-cyan);color:var(--bg-base)}
 
+  /* Banner de aviso de pasta do dicionário */
+  #bannerPastaDic {
+    display: none;
+    background: #1e1b4b;
+    border-bottom: 1px solid var(--accent-purple);
+    padding: 6px 12px;
+    font-size: 11px;
+    color: #fff;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  #bannerPastaDic button {
+    min-height: 24px;
+    padding: 3px 10px;
+    font-size: 11px;
+  }
+
   .char-avatar-wrap{ display:flex;flex-direction:column;gap:4px;align-items:center; }
   .char-avatar-box{
     width:120px;height:120px;background:var(--bg-base);border:1px solid var(--accent-cyan);
@@ -368,7 +387,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>NEONV 10.1 - LATERAL FIXA</span></h1>
+    <h1>SYS_GRAPHZO // <span>NEONV 10.3 - DICIONÁRIO PERSISTENTE</span></h1>
     <div id="lastSavedBadge">🕒 Pronto para edição</div>
   </div>
 
@@ -417,6 +436,15 @@
         <button type="button" onclick="limparBuscaGlobal()" title="Limpar busca">✖</button>
       </div>
     </span>
+  </div>
+</div>
+
+<!-- Banner exibido apenas quando o dicionário não é encontrado na pasta interna/vinculada -->
+<div id="bannerPastaDic">
+  <span>📖 Dicionário global (300k verbetes) não localizado na pasta interna/vinculada.</span>
+  <div style="display:flex;gap:6px;">
+    <button type="button" class="btn-purple" onclick="selecionarPastaDicionario(true)">📁 Abrir pasta do dicionário</button>
+    <button type="button" onclick="$('bannerPastaDic').style.display='none'">✖</button>
   </div>
 </div>
 
@@ -478,15 +506,19 @@
     <div class="cartao">
       <div style="margin-bottom:16px;padding:12px;background:var(--bg-panel);border:1px dashed var(--accent-cyan);border-radius:4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
-          <strong>Base global (.txt)</strong>
+          <strong>Base global (.txt) &amp; Pasta Persistente</strong>
           <div style="font-size:10px;color:var(--text-muted)">Formato: termo = Categoria ‖ definição</div>
+          <div id="statusPastaDic" style="font-size:10px;color:var(--accent-purple);margin-top:4px;">📁 Pasta interna OPFS ativa (clique para vincular pasta física)</div>
           <label style="font-size:11px;display:flex;align-items:center;gap:5px;margin-top:6px;cursor:pointer">
             <input type="checkbox" id="chkSubstituirBase"> substituir base (desmarcado = mesclar)
           </label>
         </div>
-        <label class="file-btn">📂 Carregar .txt
-          <input type="file" id="txtBaseInput" accept=".txt,text/plain" style="display:none" onchange="importarBaseTxt(event)">
-        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-purple" onclick="selecionarPastaDicionario(true)">📁 Pasta do Dicionário</button>
+          <label class="file-btn">📂 Carregar .txt
+            <input type="file" id="txtBaseInput" accept=".txt,text/plain" style="display:none" onchange="importarBaseTxt(event)">
+          </label>
+        </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
         <input type="text" id="termoTitulo" class="campo" placeholder="Termo ou Palavra" oninput="atualizarTermoAtual()">
@@ -571,6 +603,7 @@
 const REPO_PADRAO = "andreyoldekamp-del/EditorUltimaMemoria";
 const ARQ_HISTORIA = "historia.json";
 const ARQ_DICIONARIO = "dicionario_global.json";
+const PASTA_INTERNA_OPFS = "graphzo_dicionario_interno";
 const LIMITE_RENDER = 500;
 
 let projetoLivro = {
@@ -589,9 +622,10 @@ let projetoLivro = {
 let dicionario = [];
 let indicePersonagens = new Map();
 let indiceDicionario = new Map();
+let pastaDicionarioHandle = null; // Handle persistente da pasta local do usuário
 
 let capituloAtual = "cap_1";
-let capitulosCarregadosNaTela = []; // Controla a sequência de capítulos encadeados no editor
+let capitulosCarregadosNaTela = [];
 let characterSelecionadoId = null;
 let termoSelecionadoId = null;
 let abaAtual = "editor";
@@ -607,8 +641,7 @@ let popupAlvo = { palavra:"", tipo:null, id:null };
 let bloqueioAutoScroll = 0;
 let ultimaDigitacao = 0;
 
-// Estado da busca global entre capítulos
-let resultadosBuscaGlobal = []; // [{ capId, matchIndexNoCap, textoTrecho }]
+let resultadosBuscaGlobal = [];
 let indiceResultadoAtual = -1;
 
 let bufferEasterEgg = "";
@@ -723,12 +756,243 @@ async function dbGet(chave){
     });
   }catch(e){ return undefined; }
 }
+
+/* ---------- SISTEMA DE PASTA INTERNA (OPFS) + PASTA FÍSICA DO DICIONÁRIO ---------- */
+function parsearConteudoTxtParaTermos(conteudo) {
+  const linhas = conteudo.split(/\r?\n/);
+  const vistos = new Set();
+  const brutos = [];
+  let idSeq = 0;
+
+  function normalizarCat(cat){
+    const c = String(cat).trim().toLowerCase();
+    if (!c) return "Geral";
+    if (c.startsWith("adj"))         return "Adjetivo";
+    if (c.startsWith("adv"))         return "Advérbio";
+    if (c.startsWith("subst"))       return c.includes("feminino") ? "Substantivo feminino" : c.includes("masculino") ? "Substantivo masculino" : "Substantivo";
+    if (c.startsWith("forma de"))    return "Forma";
+    if (/^verbo/.test(c) || c === "v.") return "Verbo";
+    if (c.startsWith("pron"))        return "Pronome";
+    if (c.startsWith("prep"))        return "Preposição";
+    if (c.startsWith("conj"))        return "Conjunção";
+    if (c.startsWith("interj"))      return "Interjeição";
+    if (c.startsWith("art"))         return "Artigo";
+    if (c.startsWith("num"))         return "Numeral";
+    if (c.startsWith("loc"))         return "Locução";
+    if (c.startsWith("express"))     return "Expressão";
+    return cat.trim().slice(0, 40);
+  }
+
+  for (let i = 0; i < linhas.length; i++){
+    const linha = linhas[i];
+    if (!linha || linha.length < 3) continue;
+    const idxSep = linha.indexOf(" = ");
+    if (idxSep <= 0) continue;
+    const termo = linha.substring(0, idxSep).trim();
+    if (!termo || termo.length > 120) continue;
+    const resto = linha.substring(idxSep + 3);
+    const partes = resto.split(" ‖ ").map(s => s.trim()).filter(Boolean);
+    if (partes.length === 0) continue;
+    const categoria = normalizarCat(partes[0]);
+    const definicao = partes.length > 1 ? partes.slice(1).join(" ‖ ") : partes[0];
+    const chave = normalizarChave(termo);
+    if (!chave || chave.length > 120 || vistos.has(chave)) continue;
+    vistos.add(chave);
+    brutos.push({
+      id: "t_" + (++idSeq),
+      termo: termo.slice(0, 120),
+      categoria,
+      definicao: esc(definicao).slice(0, 4000)
+    });
+  }
+  return brutos;
+}
+
+// Grava o dicionário convertido em JSON na pasta interna (OPFS) e na pasta física vinculada (se houver)
+async function salvarDicionarioNaPastaInterna() {
+  const payloadStr = JSON.stringify({
+    atualizadoEm: dicAtualizadoEm || agora(),
+    total: dicionario.length,
+    termos: dicionario
+  });
+
+  // 1. Grava na pasta interna privada do navegador (OPFS) - sobrevive a recarregamentos e trocas de história
+  try {
+    if (navigator.storage && navigator.storage.getDirectory) {
+      const root = await navigator.storage.getDirectory();
+      const subDir = await root.getDirectoryHandle(PASTA_INTERNA_OPFS, { create: true });
+      const fileHandle = await subDir.getFileHandle(ARQ_DICIONARIO, { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(payloadStr);
+      await writable.close();
+    }
+  } catch (e) {
+    console.warn("Aviso OPFS:", e.message);
+  }
+
+  // 2. Grava na pasta física escolhida pelo usuário (File System Access API)
+  try {
+    if (pastaDicionarioHandle) {
+      const perm = await pastaDicionarioHandle.queryPermission({ mode: "readwrite" });
+      if (perm === "granted") {
+        const fileHandle = await pastaDicionarioHandle.getFileHandle(ARQ_DICIONARIO, { create: true });
+        const writable = await fileHandle.createWritable();
+        await writable.write(payloadStr);
+        await writable.close();
+      }
+    }
+  } catch (e) {
+    console.warn("Aviso pasta física:", e.message);
+  }
+
+  // 3. Espelha no IndexedDB como redundância
+  await dbSet("dicionario", { termos: dicionario, atualizadoEm: dicAtualizadoEm || agora() });
+  atualizarTextoStatusPasta();
+}
+
+// Lê o dicionário da pasta física vinculada ou da pasta interna OPFS
+async function carregarDicionarioDaPastaInterna() {
+  // 1. Tenta primeiro da pasta física vinculada (se o usuário já escolheu uma pasta antes)
+  try {
+    const savedHandle = await dbGet("pasta_dicionario_handle");
+    if (savedHandle) {
+      pastaDicionarioHandle = savedHandle;
+      let perm = await pastaDicionarioHandle.queryPermission({ mode: "read" });
+      if (perm === "granted") {
+        const dados = await lerDicionarioDeDirectoryHandle(pastaDicionarioHandle);
+        if (dados && dados.length > 0) {
+          dicionario = dados;
+          atualizarTextoStatusPasta();
+          return true;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Não foi possível ler handle salvo automaticamente:", e.message);
+  }
+
+  // 2. Tenta ler da pasta interna OPFS (sobrevive a qualquer atualização do arquivo HTML ou troca de história)
+  try {
+    if (navigator.storage && navigator.storage.getDirectory) {
+      const root = await navigator.storage.getDirectory();
+      const subDir = await root.getDirectoryHandle(PASTA_INTERNA_OPFS, { create: false });
+      const fileHandle = await subDir.getFileHandle(ARQ_DICIONARIO, { create: false });
+      const file = await fileHandle.getFile();
+      const texto = await file.text();
+      const json = JSON.parse(texto);
+      const lista = Array.isArray(json) ? json : (Array.isArray(json.termos) ? json.termos : []);
+      if (lista.length > 0) {
+        dicionario = lista;
+        dicAtualizadoEm = json.atualizadoEm || agora();
+        atualizarTextoStatusPasta();
+        return true;
+      }
+    }
+  } catch (e) {
+    // Ainda não existe na OPFS
+  }
+
+  // 3. Tenta fallback do IndexedDB
+  const cacheDic = await dbGet("dicionario");
+  if (cacheDic && Array.isArray(cacheDic.termos) && cacheDic.termos.length > 0) {
+    dicionario = cacheDic.termos;
+    dicAtualizadoEm = cacheDic.atualizadoEm || 0;
+    // Migra automaticamente para a pasta interna OPFS
+    await salvarDicionarioNaPastaInterna();
+    return true;
+  }
+
+  return false;
+}
+
+async function lerDicionarioDeDirectoryHandle(dirHandle) {
+  // Procura primeiro pelo dicionario_global.json já convertido
+  try {
+    const jsonHandle = await dirHandle.getFileHandle(ARQ_DICIONARIO, { create: false });
+    const file = await jsonHandle.getFile();
+    const json = JSON.parse(await file.text());
+    const lista = Array.isArray(json) ? json : (Array.isArray(json.termos) ? json.termos : []);
+    if (lista.length > 0) return lista;
+  } catch (_) {}
+
+  // Se não achar o JSON na pasta, procura qualquer arquivo .txt na pasta e converte automaticamente para JSON lá dentro
+  for await (const entry of dirHandle.values()) {
+    if (entry.kind === "file" && entry.name.toLowerCase().endsWith(".txt")) {
+      toast(`⏳ Convertendo "${entry.name}" da pasta para JSON...`, 4000);
+      const file = await entry.getFile();
+      const conteudo = await file.text();
+      const convertidos = parsearConteudoTxtParaTermos(conteudo);
+      if (convertidos.length > 0) {
+        dicionario = convertidos;
+        dicAtualizadoEm = agora();
+        await salvarDicionarioNaPastaInterna();
+        return convertidos;
+      }
+    }
+  }
+  return null;
+}
+
+// Solicita ao usuário que abra/vincule a pasta onde o dicionário está (ou será salvo)
+async function selecionarPastaDicionario(interativo = true) {
+  if (!("showDirectoryPicker" in window)) {
+    toast("⚠️ Seu navegador não suporta seleção direta de pasta. Use 'Carregar .txt' na aba Dicionário.");
+    mudarAba("dicionario");
+    return;
+  }
+
+  try {
+    const dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+    pastaDicionarioHandle = dirHandle;
+    await dbSet("pasta_dicionario_handle", dirHandle);
+    $("bannerPastaDic").style.display = "none";
+
+    toast("📂 Verificando pasta selecionada...");
+    const encontrados = await lerDicionarioDeDirectoryHandle(dirHandle);
+
+    if (encontrados && encontrados.length > 0) {
+      dicionario = encontrados;
+      dicAtualizadoEm = agora();
+      await salvarDicionarioNaPastaInterna();
+      reconstruirIndices();
+      renderizarListaTermos();
+      atualizarStatusDic();
+      toast(`✅ ${dicionario.length} verbetes carregados e salvos na pasta interna!`);
+    } else if (dicionario.length > 0) {
+      // Se já havia dicionário em memória, salva ele na nova pasta vinculada
+      await salvarDicionarioNaPastaInterna();
+      toast(`✅ Dicionário atual (${dicionario.length} verbetes) salvo na pasta "${dirHandle.name}"!`);
+    } else if (interativo) {
+      toast(`📁 Pasta "${dirHandle.name}" vinculada! Nenhum dicionário encontrado nela; carregue um .txt agora.`);
+      mudarAba("dicionario");
+    }
+    atualizarTextoStatusPasta();
+  } catch (e) {
+    if (e.name !== "AbortError") {
+      console.error(e);
+      toast("❌ Não foi possível abrir a pasta: " + e.message);
+    }
+  }
+}
+
+function atualizarTextoStatusPasta() {
+  const el = $("statusPastaDic");
+  if (!el) return;
+  if (pastaDicionarioHandle) {
+    el.textContent = `📁 Pasta vinculada: "${pastaDicionarioHandle.name}" + Pasta interna (${dicionario.length} verbetes)`;
+    el.style.color = "var(--success)";
+  } else {
+    el.textContent = `📁 Pasta interna ativa (${dicionario.length} verbetes). Vincule uma pasta física se desejar.`;
+    el.style.color = "var(--accent-cyan)";
+  }
+}
+
 const gravarCacheProjeto = debounce(async ()=>{
   await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
   badge(`💾 salvo local ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
 }, 700);
 const gravarCacheDicionario = debounce(async ()=>{
-  await dbSet("dicionario", { termos: dicionario, atualizadoEm: dicAtualizadoEm });
+  await salvarDicionarioNaPastaInterna();
 }, 900);
 
 /* ---------- ÍNDICES ---------- */
@@ -1067,11 +1331,14 @@ window.addEventListener("DOMContentLoaded", async ()=>{
     projetoAtualizadoEm = cacheProj.atualizadoEm || 0;
     if (cacheProj.capituloAtual && projetoLivro.capitulos[cacheProj.capituloAtual]) capituloAtual = cacheProj.capituloAtual;
   }
-  const cacheDic = await dbGet("dicionario");
-  if (cacheDic && Array.isArray(cacheDic.termos)){
-    dicionario = cacheDic.termos;
-    dicAtualizadoEm = cacheDic.atualizadoEm || 0;
+
+  // Carrega sempre o dicionário da pasta interna (OPFS) ou pasta física vinculada
+  const dicEncontrado = await carregarDicionarioDaPastaInterna();
+  if (!dicEncontrado) {
+    // Se não achou na pasta interna nem na pasta física, exibe o banner solicitando abrir a pasta
+    $("bannerPastaDic").style.display = "flex";
   }
+
   if (!projetoLivro.personagens) projetoLivro.personagens = [];
   if (!projetoLivro.capitulos || !Object.keys(projetoLivro.capitulos).length){
     projetoLivro.capitulos = { cap_1:{ titulo:"Capítulo 1", conteudo_xhtml:`<p id="cap_1_p1" style="font-family:'Comfortaa',cursive,sans-serif;font-size:16px;color:#ebac54;font-weight:bold;">Capítulo 1</p><p id="cap_1_p2" style="font-family:'Comfortaa',cursive,sans-serif;font-size:14px;color:#ffffff;line-height:1.0;margin-bottom:1em;">Novo capítulo</p>` } };
@@ -1079,6 +1346,7 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   if (!projetoLivro.capitulos[capituloAtual]) capituloAtual = Object.keys(projetoLivro.capitulos)[0];
 
   reconstruirIndices();
+  atualizarStatusDic();
   renderizarListaCapitulos();
   carregarCapituloNaTela(capituloAtual);
 
@@ -1249,6 +1517,7 @@ function mudarAba(aba){
     if (!characterSelecionadoId && projetoLivro.personagens.length) selecionarPersonagem(projetoLivro.personagens[0].id);
   } else if (aba === "dicionario"){
     renderizarListaTermos();
+    atualizarTextoStatusPasta();
     if (!termoSelecionadoId && dicionario.length) selecionarTermo(dicionario[0].id);
   } else if (aba === "editor"){ atualizarContador(); }
 }
@@ -1994,14 +2263,16 @@ async function importarBaseTxt(event){
       const k = normalizarChave(t.termo);
       if (k && !indiceDicionario.has(k)) indiceDicionario.set(k, t);
     });
-    status.textContent = "STATUS: GRAVANDO CACHE LOCAL...";
+    status.textContent = "STATUS: CONVERTENDO E GRAVANDO NA PASTA INTERNA...";
     await new Promise(r => setTimeout(r, 0));
-    await dbSet("dicionario", { termos: dicionario, atualizadoEm: dicAtualizadoEm = agora() });
+    dicAtualizadoEm = agora();
+    await salvarDicionarioNaPastaInterna();
+    $("bannerPastaDic").style.display = "none";
     dicPendente = true;
     atualizarStatusDic();
     renderizarListaTermos();
     if (termoSelecionadoId) selecionarTermo(termoSelecionadoId);
-    toast(`✅ ${brutos.length} verbetes importados. Total: ${dicionario.length}. (${ignoradas} linhas ignoradas)`);
+    toast(`✅ ${brutos.length} verbetes convertidos para JSON e salvos na pasta interna! Total: ${dicionario.length}.`);
   }catch(err){
     console.error(err);
     toast("❌ Erro ao processar o arquivo: " + err.message);
@@ -2175,13 +2446,16 @@ async function sincronizarTudo(silencioso = false){
       }
     }
 
+    // Só sobrescreve o dicionário local da pasta interna se o remoto trouxer uma base válida e você não tiver os 300k locais
     const resDic = await ghLer(ARQ_DICIONARIO);
     if (resDic && !resDic.corrompido && resDic.json){
       const remDic = resDic.json;
-      if (Array.isArray(remDic.termos)){
+      if (Array.isArray(remDic.termos) && remDic.termos.length > 0 && dicionario.length === 0){
         dicionario = remDic.termos;
         dicAtualizadoEm = remDic.atualizadoEm || agora();
         dicPendente = false;
+        await salvarDicionarioNaPastaInterna();
+        $("bannerPastaDic").style.display = "none";
         atualizarStatusDic();
         renderizarListaTermos();
       }
@@ -2189,11 +2463,10 @@ async function sincronizarTudo(silencioso = false){
 
     reconstruirIndices();
     await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
-    await dbSet("dicionario", { termos: dicionario, atualizadoEm: dicAtualizadoEm });
 
     if (!silencioso){
       badge(`📥 sincronizado ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
-      toast("✅ Sincronizado com o GitHub!");
+      toast("✅ Sincronizado com o GitHub (dicionário local preservado)!");
     }
   }catch(e){
     console.error(e);
@@ -2233,7 +2506,7 @@ async function carregarVersaoSelecionada(){
   const sel = $("selectCommits");
   const sha = sel.value;
   if (!sha) return;
-  if (!confirm("⚠️ Deseja carregar esta versão anterior?\nAs alterações locais não salvas podem ser substituídas.")) {
+  if (!confirm("⚠️ Deseja carregar esta versão anterior?\nAs alterações locais não salvas podem ser substituídas (seu dicionário local será mantido).")) {
     sel.value = "";
     return;
   }
