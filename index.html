@@ -449,8 +449,14 @@
 </div>
 
 <div class="main-container" id="containerEditor">
-  <aside class="sidebar">
-    <div class="sidebar-header"><span>📑 CAPÍTULOS</span><span id="capCount" style="color:var(--text-muted)">0</span></div>
+  <aside class="sidebar" id="sidebarCapitulos">
+    <div class="sidebar-header">
+      <span>📑 CAPÍTULOS</span>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span id="capCount" style="color:var(--text-muted)">0</span>
+        <button type="button" id="btnToggleChapters" onclick="toggleMinimizarCapitulos()" style="padding:2px 6px; min-height:22px; font-size:10px; background:var(--bg-base); color:var(--accent-cyan); border:1px solid var(--accent-cyan); border-radius:3px; cursor:pointer;" title="Minimizar/Maximizar capítulos">⏮</button>
+      </div>
+    </div>
     <div class="list-container" id="chaptersList"></div>
   </aside>
   <div class="editor-area" id="editorArea">
@@ -651,6 +657,33 @@ const SEGREDO_PROXIMO_LISTA = ["_próximo capítulo", "_proximo capítulo", "_pr
 
 const $ = id => document.getElementById(id);
 const agora = () => Date.now();
+
+let capitulosMinimizados = false;
+function toggleMinimizarCapitulos() {
+  const sidebar = $("sidebarCapitulos");
+  if (!sidebar) return;
+  const listContainer = sidebar.querySelector(".list-container");
+  const btn = $("btnToggleChapters");
+  const isMobile = window.innerWidth <= 768;
+
+  capitulosMinimizados = !capitulosMinimizados;
+
+  if (capitulosMinimizados) {
+    listContainer.style.display = "none";
+    sidebar.style.height = "auto";
+    sidebar.style.minHeight = "unset";
+    sidebar.style.resize = "none";
+    btn.textContent = isMobile ? "↕️" : "⏭";
+    btn.title = "Maximizar capítulos";
+  } else {
+    listContainer.style.display = "";
+    sidebar.style.height = "";
+    sidebar.style.minHeight = "";
+    sidebar.style.resize = "";
+    btn.textContent = isMobile ? "↕️" : "⏮";
+    btn.title = "Minimizar capítulos";
+  }
+}
 
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
