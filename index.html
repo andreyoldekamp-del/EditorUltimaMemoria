@@ -154,6 +154,26 @@
     padding:10px;font-weight:bold;border-bottom:1px solid var(--border-neon);font-size:12px;color:var(--accent-cyan);
     background:var(--bg-card);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;
   }
+  .btn-cap-desktop { display: inline-flex; }
+  .btn-cap-mobile { display: none; }
+
+  /* Estado minimizado no Desktop (40px de largura, altura total) */
+  aside.sidebar.minimizada-desktop {
+    width: 40px !important;
+    min-width: 40px !important;
+    max-width: 40px !important;
+    resize: none !important;
+  }
+  aside.sidebar.minimizada-desktop .sidebar-header {
+    padding: 8px 4px;
+    justify-content: center;
+  }
+  aside.sidebar.minimizada-desktop .cap-title-label,
+  aside.sidebar.minimizada-desktop #capCount,
+  aside.sidebar.minimizada-desktop .list-container {
+    display: none !important;
+  }
+
   .list-container{flex:1;overflow-y:auto;padding:8px}
   .list-container::-webkit-scrollbar { width: 10px; }
   .list-container::-webkit-scrollbar-track { background: transparent; }
@@ -374,7 +394,28 @@
       font-size: 10px;
     }
     .main-container{flex-direction:column;overflow-y:auto;height:calc(100vh - 75px);height:calc(100dvh - 75px);}
-    aside.sidebar{width:100%;height:140px;min-height:140px;border-right:none;border-bottom:1px solid var(--border-neon);resize:vertical;}
+    aside.sidebar{width:100%;max-width:100%;height:140px;min-height:140px;border-right:none;border-bottom:1px solid var(--border-neon);resize:vertical;}
+    .btn-cap-desktop { display: none !important; }
+    .btn-cap-mobile { display: inline-flex !important; }
+
+    /* Estado minimizado no Celular (uma linha da altura do botão) */
+    aside.sidebar.minimizada-mobile {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      max-height: 36px !important;
+      resize: none !important;
+      overflow: hidden !important;
+    }
+    aside.sidebar.minimizada-mobile .sidebar-header {
+      padding: 4px 10px;
+      height: 36px;
+    }
+    aside.sidebar.minimizada-mobile .list-container {
+      display: none !important;
+    }
+
     .editor-area{padding:8px}
     #editorContent{padding:12px;min-height:60vh}
     .modal-conteudo{padding:18px}
@@ -451,10 +492,11 @@
 <div class="main-container" id="containerEditor">
   <aside class="sidebar" id="sidebarCapitulos">
     <div class="sidebar-header">
-      <span>📑 CAPÍTULOS</span>
+      <span class="cap-title-label">📑 CAPÍTULOS</span>
       <div style="display:flex; align-items:center; gap:6px;">
         <span id="capCount" style="color:var(--text-muted)">0</span>
-        <button type="button" id="btnToggleChapters" onclick="toggleMinimizarCapitulos()" style="padding:2px 6px; min-height:22px; font-size:10px; background:var(--bg-base); color:var(--accent-cyan); border:1px solid var(--accent-cyan); border-radius:3px; cursor:pointer;" title="Minimizar/Maximizar capítulos">⏮</button>
+        <button type="button" id="btnCapDesktop" class="btn-cap-desktop" onclick="toggleCapDesktop()" style="width:28px; height:24px; min-height:24px; padding:0; font-size:11px;" title="Compactar lateralmente">⏮</button>
+        <button type="button" id="btnCapMobile" class="btn-cap-mobile" onclick="toggleCapMobile()" style="width:28px; height:24px; min-height:24px; padding:0; font-size:11px;" title="Compactar altura">↕️</button>
       </div>
     </div>
     <div class="list-container" id="chaptersList"></div>
@@ -658,30 +700,37 @@ const SEGREDO_PROXIMO_LISTA = ["_próximo capítulo", "_proximo capítulo", "_pr
 const $ = id => document.getElementById(id);
 const agora = () => Date.now();
 
-let capitulosMinimizados = false;
-function toggleMinimizarCapitulos() {
+let larguraAnteriorDesktop = "";
+function toggleCapDesktop() {
   const sidebar = $("sidebarCapitulos");
-  if (!sidebar) return;
-  const listContainer = sidebar.querySelector(".list-container");
-  const btn = $("btnToggleChapters");
-  const isMobile = window.innerWidth <= 768;
-
-  capitulosMinimizados = !capitulosMinimizados;
-
-  if (capitulosMinimizados) {
-    listContainer.style.display = "none";
-    sidebar.style.height = "auto";
-    sidebar.style.minHeight = "unset";
-    sidebar.style.resize = "none";
-    btn.textContent = isMobile ? "↕️" : "⏭";
-    btn.title = "Maximizar capítulos";
+  const btn = $("btnCapDesktop");
+  if (!sidebar || !btn) return;
+  const compactado = sidebar.classList.toggle("minimizada-desktop");
+  if (compactado) {
+    larguraAnteriorDesktop = sidebar.style.width;
+    sidebar.style.width = "";
+    btn.textContent = "⏭";
+    btn.title = "Expandir capítulos";
   } else {
-    listContainer.style.display = "";
+    if (larguraAnteriorDesktop) sidebar.style.width = larguraAnteriorDesktop;
+    btn.textContent = "⏮";
+    btn.title = "Compactar lateralmente";
+  }
+}
+
+let alturaAnteriorMobile = "";
+function toggleCapMobile() {
+  const sidebar = $("sidebarCapitulos");
+  const btn = $("btnCapMobile");
+  if (!sidebar || !btn) return;
+  const compactado = sidebar.classList.toggle("minimizada-mobile");
+  if (compactado) {
+    alturaAnteriorMobile = sidebar.style.height;
     sidebar.style.height = "";
-    sidebar.style.minHeight = "";
-    sidebar.style.resize = "";
-    btn.textContent = isMobile ? "↕️" : "⏮";
-    btn.title = "Minimizar capítulos";
+    btn.title = "Expandir altura dos capítulos";
+  } else {
+    if (alturaAnteriorMobile) sidebar.style.height = alturaAnteriorMobile;
+    btn.title = "Compactar altura dos capítulos";
   }
 }
 
