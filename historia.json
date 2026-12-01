@@ -3,7 +3,7 @@
     "titulo": "Última Memória",
     "autor": "Autor"
   },
-  "atualizadoEm": 1796147526416,
+  "atualizadoEm": 1796147590679,
   "capitulos": {
     "cap_1": {
       "titulo": "Capítulo 1 - Tempestade.",
@@ -241,6 +241,14 @@
       "caracteristicas": [],
       "imagemUrl": "",
       "biografia_xhtml": "<p>Bio...</p>"
+    },
+    {
+      "id": "char_1796147542015",
+      "nome": "Ruptura do tempo",
+      "papel": "Coisas do dia a dia de Teddy e Beacon começam a vijar no tempo",
+      "caracteristicas": [],
+      "imagemUrl": "",
+      "biografia_xhtml": "<h3 dir=\"ltr\" data-path-to-node=\"2\">1. Resolve o problema do ritmo (O \"Capítulo 10\")</h3><p dir=\"ltr\" data-path-to-node=\"3\" style=\"--animation-duration: 401ms;\">Lembra do nosso papo sobre não revelar quem abriu a fenda tão cedo? Fazer a realidade começar a falhar e objetos se materializarem resolve isso com louvor. <b data-path-to-node=\"3\" data-index-in-node=\"156\">O \"vilão\" ou a \"ameaça\" deixa de ser uma pessoa ou um governo (por enquanto) e passa a ser a própria física do universo.</b> Isso mantém o mistério do governo (na base LongTek) correndo em paralelo, enquanto o perigo imediato está na sala do Teddy.</p><h3 dir=\"ltr\" data-path-to-node=\"4\">2. Dá fisicidade a um conflito que era puramente mental</h3><p dir=\"ltr\" data-path-to-node=\"5\">Até agora, a conexão entre Teddy e Beacon era abstrata: sonhos, memórias, vozes e sentimentos. Quando um objeto físico do século XXII (uma ferramenta, um pedaço de metal de uma nave, um dispositivo holográfico que descarrega) aparece na fazenda em 1971, o perigo deixa de ser \"será que estou enlouquecendo?\" e passa a ser <b data-path-to-node=\"5\" data-index-in-node=\"322\">\"alguém pode me ver com isso, e a nossa realidade está fisicamente quebrando\"</b>.</p><h3 dir=\"ltr\" data-path-to-node=\"6\">3. O terror silencioso da \"Corrupção Temporal\"</h3><p dir=\"ltr\" data-path-to-node=\"7\">Pense no impacto dramático disso:</p><ul dir=\"ltr\" data-path-to-node=\"8\"><li><p dir=\"ltr\" data-path-to-node=\"8,0,0\">O Teddy acorda e encontra um parafuso com uma liga metálica que nem foi inventada ainda.</p></li><li><p dir=\"ltr\" data-path-to-node=\"8,1,0\">Ele tenta esconder isso, mas as coisas escalam. Um objeto maior aparece.</p></li><li><p dir=\"ltr\" data-path-to-node=\"8,2,0\">Em 2182, Beacon percebe que a nave dele está perdendo peças ou que itens de 1971 (um caderno de Teddy, um relógio antigo) estão aparecendo magicamente no cockpit dele no futuro.</p></li><li><p dir=\"ltr\" data-path-to-node=\"8,3,0\">Isso cria um pânico mútuo: <b data-path-to-node=\"8,3,0\" data-index-in-node=\"27\">eles estão literalmente roubando a matéria um do outro.</b></p></li></ul><h3 dir=\"ltr\" data-path-to-node=\"9\">Como dosar para não virar bagunça fantástica?</h3><p dir=\"ltr\" data-path-to-node=\"10\">Como a sua escrita tem um pé no realismo cotidiano (a fazenda, o café com leite da Florinda, o romance fofo com a Megg, a vida pacata no Kentucky), o contraste de ver a realidade se desfazendo no meio dessa calmaria rural vai dar um <i data-path-to-node=\"10\" data-index-in-node=\"233\">suspense cinematográfico</i> absurdamente forte.</p><p dir=\"ltr\" data-path-to-node=\"11\">Se um objeto do futuro cai no celeiro do pai do Teddy, ele precisa inventar uma desculpa esfarrapada para o pai não ver. Isso mistura o drama sci-fi com aquela tensão gostosa de \"segredo de adolescente\".</p><p dir=\"ltr\" data-path-to-node=\"12\">O que acha? De qual objeto materializado você partiria para dar o start nessa loucura toda? Um pedaço de equipamento militar futurista ou algo pessoal do Beacon?</p>"
     }
   ],
   "dicionarioRef": "dicionario_global.json"
