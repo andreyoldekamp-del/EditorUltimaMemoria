@@ -3,7 +3,7 @@
     "titulo": "Última Memória",
     "autor": "Autor"
   },
-  "atualizadoEm": 1796153860223,
+  "atualizadoEm": 1796153951893,
   "capitulos": {
     "cap_1": {
       "titulo": "Capítulo 1 - Tempestade.",
@@ -257,6 +257,14 @@
       "caracteristicas": [],
       "imagemUrl": "",
       "biografia_xhtml": "<p>O <span style=\"white-space: normal\"><span style=\"color: rgb(255, 255, 255); font-family: Comfortaa, cursive, sans-serif; font-size: 18px; background-color: rgb(17, 24, 39);\">projeto</span></span><span style=\"white-space: normal\"><span style=\"color: rgb(255, 255, 255); font-family: Comfortaa, cursive, sans-serif; font-size: 18px; background-color: rgb(17, 24, 39);\"> Transponder&nbsp; é o projeto que Beacon participou antes de ser Comandante da nave de guerra, e tinha a ver com um projeto secreto do governo para enviar comandos através do tempo, o projeto não funcionou, ou ficou instável demais e foi encerrado.</span></span></p>"
+    },
+    {
+      "id": "char_1796153877532",
+      "nome": "viajante Sênior",
+      "papel": "Secundário",
+      "caracteristicas": [],
+      "imagemUrl": "",
+      "biografia_xhtml": "<p><span style=\"color: rgb(255, 255, 255); font-family: Comfortaa, cursive, sans-serif; font-size: 18px; white-space: normal; background-color: rgb(17, 24, 39);\">Minha função, acima da minha patente, é justamente ser um viajante sênior, ou seja, alguém que conhece o tempo melhor que muitos. --&nbsp;</span><span style=\"white-space: normal\"><span style=\"background-color: rgb(23, 23, 23); color: rgb(227, 227, 227); font-family: &quot;Google Sans Flex&quot;, &quot;Google Sans&quot;, &quot;Helvetica Neue&quot;, sans-serif; font-size: 17px; font-variant-ligatures: none;\">Imagina que esse cara misterioso é um viajante do tempo, uma espécie de viajante senior, para não usar o termo guardião, que interceptou quebras no tecido temporal e veio conversar com o adulto da relação, para tentar por um fim nisso, e avisa sobre o que estamos discutindo sobre os perigos desse entrelaçamento temporal, e que tem a ver com destruição do espaço tempo e que no final, beacon pode até, ele mesmo se projetar no tempo do Teddy para lutar por ele </span></span><span style=\"white-space: normal\"><span style=\"background-color: rgb(23, 23, 23); color: rgb(227, 227, 227); font-family: &quot;Google Sans Flex&quot;, &quot;Google Sans&quot;, &quot;Helvetica Neue&quot;, sans-serif; font-size: 17px; font-variant-ligatures: none;\">contra o governo, que antecipa o perigo do esgarçamento do tecido do tempo, ou mesmo bandidos do futuro, ou mega empresários que tem medo de serem roubados das suas invenções por alguém do passao.</span></span></p>"
     }
   ],
   "dicionarioRef": "dicionario_global.json"
