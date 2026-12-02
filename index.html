@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO //V 4.1.3 - EEgg-ImpExp</title>
+<title>GraphZO //V 4.1.4 - EEgg-ImpExp</title>
 <!-- Importação da fonte Comfortaa -->
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <!-- Bibliotecas para leitura/escrita de DOCX e PDF -->
@@ -473,7 +473,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span> V 4.1.3 - EEgg-ImpExp</span></h1>
+    <h1>SYS_GRAPHZO // <span> V 4.1.4 - EEgg-ImpExp</span></h1>
     <div id="lastSavedBadge">🕒 Pronto para edição</div>
   </div>
 
@@ -3209,7 +3209,7 @@ async function listarCommitsGitHub(silencioso = false){
   if (!token){ if (!silencioso) toast("Configure o token para ver as versões."); return; }
   const sel = $("selectCommits");
   try{
-    const url = `https://api.github.com/repos/${repo}/commits?path=${ARQ_HISTORIA}&per_page=20`;
+    const url = `https://api.github.com/repos/${repo}/commits?path=${ARQ_HISTORIA}&per_page=120`;
     const res = await fetch(url, { headers:{ Authorization:`token ${token}`, Accept:"application/vnd.github+json" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const commits = await res.json();
