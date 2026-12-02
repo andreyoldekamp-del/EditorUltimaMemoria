@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO //V 4.1.1 - EEgg-ImpExp</title>
+<title>GraphZO //V 4.1.2 - EEgg-ImpExp</title>
 <!-- Importação da fonte Comfortaa -->
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <!-- Bibliotecas para leitura/escrita de DOCX e PDF -->
@@ -473,7 +473,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span> V 4.1.1 - EEgg-ImpExp</span></h1>
+    <h1>SYS_GRAPHZO // <span> V 4.1.2 - EEgg-ImpExp</span></h1>
     <div id="lastSavedBadge">🕒 Pronto para edição</div>
   </div>
 
@@ -821,7 +821,6 @@ function normalizarChave(texto){
     .trim().toLowerCase();
 }
 
-/* ---------- CORREÇÃO: b64encode seguro contra estouro de pilha ---------- */
 function b64encode(str){
   const bytes = new TextEncoder().encode(str);
   let binary = "";
@@ -889,6 +888,36 @@ function obterIdsCapitulosOrdenados(){
   });
 }
 
+/* ---------- CORREÇÃO: EXTRAÇÃO SEGURA DE PARÁGRAFOS SEM DUPLICAR PAI+FILHO ---------- */
+function extrairParagrafosLimposDeHtml(htmlString) {
+  const divTemp = document.createElement("div");
+  divTemp.innerHTML = htmlString || "";
+  // Remove qualquer divisor residual de encadeamento
+  divTemp.querySelectorAll(".cap-divider").forEach(el => el.remove());
+
+  const paragrafos = [];
+  // Seleciona apenas blocos terminais (que não contêm outros blocos dentro)
+  const candidatos = divTemp.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, div");
+  candidatos.forEach(el => {
+    if (el.querySelector("p, h1, h2, h3, h4, h5, h6, li, div")) return;
+    const htmlComQuebras = el.innerHTML.replace(/<br\s*\/?>/gi, "\n");
+    const tmp = document.createElement("div");
+    tmp.innerHTML = htmlComQuebras;
+    const txt = (tmp.textContent || "").replace(/\u00A0/g, " ").trim();
+    if (txt) {
+      paragrafos.push({ texto: txt, html: el.innerHTML });
+    }
+  });
+
+  if (paragrafos.length === 0) {
+    const bruto = (divTemp.innerText || divTemp.textContent || "").trim();
+    bruto.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(l => {
+      paragrafos.push({ texto: l, html: esc(l) });
+    });
+  }
+  return paragrafos;
+}
+
 /* ---------- EXPORTAÇÃO DA HISTÓRIA COMPLETA (.HTML, .DOCX, .PDF, .TXT) ---------- */
 function coletarCapitulosParaExportacao() {
   salvarCapituloAtualNaMemoria();
@@ -896,26 +925,16 @@ function coletarCapitulosParaExportacao() {
   const ids = obterIdsCapitulosOrdenados();
   return ids.map((id, index) => {
     const cap = projetoLivro.capitulos[id];
-    const divTemp = document.createElement("div");
-    divTemp.innerHTML = cap.conteudo_xhtml || "";
-    const paragrafos = [];
-    divTemp.querySelectorAll("p, h1, h2, h3, h4, div").forEach(el => {
-      if (el.classList && el.classList.contains("cap-divider")) return;
-      const txt = (el.innerText || el.textContent || "").trim();
-      if (txt) paragrafos.push({ texto: txt, html: el.innerHTML });
-    });
-    if (paragrafos.length === 0) {
-      const bruto = (divTemp.innerText || divTemp.textContent || "").trim();
-      bruto.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(l => {
-        paragrafos.push({ texto: l, html: esc(l) });
-      });
-    }
+    const divClean = document.createElement("div");
+    divClean.innerHTML = cap.conteudo_xhtml || "";
+    divClean.querySelectorAll(".cap-divider").forEach(el => el.remove());
+
     return {
       id,
       ordem: index + 1,
       titulo: cap.titulo || `Capítulo ${index + 1}`,
-      conteudo_xhtml: cap.conteudo_xhtml || "",
-      paragrafos
+      conteudo_xhtml: divClean.innerHTML,
+      paragrafos: extrairParagrafosLimposDeHtml(divClean.innerHTML)
     };
   });
 }
@@ -1148,7 +1167,6 @@ ${secoesHtml}
     toast("⏳ Gerando arquivo .PDF com todos os capítulos...", 4000);
 
     const containerPdf = document.createElement("div");
-    // Correção: posiciona o container fora da tela visível mas anexado ao DOM para o html2canvas renderizar corretamente
     containerPdf.style.cssText = "position:absolute;left:-9999px;top:0;width:800px;background:#ffffff;color:#111827;font-family:'Comfortaa',sans-serif;padding:24px;line-height:1.65;font-size:13px;z-index:-9999;";
 
     capitulos.forEach((cap, idx) => {
@@ -1177,7 +1195,6 @@ ${secoesHtml}
       containerPdf.appendChild(sec);
     });
 
-    // Anexa temporariamente ao DOM para evitar páginas em branco
     document.body.appendChild(containerPdf);
 
     try {
@@ -1198,26 +1215,32 @@ ${secoesHtml}
   }
 }
 
-/* ---------- IMPORTAÇÃO DE HISTÓRIA ---------- */
+/* ---------- CORREÇÃO: IMPORTAÇÃO SEM REPLICAR ELEMENTOS PAI+FILHO ---------- */
 function extrairTextoDeHtmlImportado(htmlBruto) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(htmlBruto, "text/html");
-  doc.querySelectorAll("script, style, head, meta, link").forEach(el => el.remove());
+  doc.querySelectorAll("script, style, head, meta, link, hr").forEach(el => el.remove());
+
+  // Remove o h1 do título geral do livro exportado pelo próprio GraphZO para não virar capítulo extra
+  doc.querySelectorAll("h1.livro-titulo").forEach(el => el.remove());
 
   const blocos = doc.body.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, div");
   const linhas = [];
+
   if (blocos.length > 0) {
     blocos.forEach(el => {
-      if (el.tagName === "DIV" && el.querySelector("p, h1, h2, h3, h4, div")) return;
+      // Ignora qualquer container que possua outros blocos filhos (evita replicação dupla/tripla)
+      if (el.querySelector("p, h1, h2, h3, h4, h5, h6, li, div, section, article")) return;
       const htmlComQuebras = el.innerHTML.replace(/<br\s*\/?>/gi, "\n");
       const tmp = document.createElement("div");
       tmp.innerHTML = htmlComQuebras;
-      const txt = (tmp.textContent || "").trim();
+      const txt = (tmp.textContent || "").replace(/\u00A0/g, " ").trim();
       if (txt) {
         txt.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(l => linhas.push(l));
       }
     });
   }
+
   if (linhas.length > 0) return linhas.join("\n");
   return (doc.body.innerText || doc.body.textContent || "").trim();
 }
@@ -1255,7 +1278,8 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
     .replace(/\r/g, "\n")
     .split("\n");
 
-  const regexCabecalhoCap = /^\s*(?:cap[íi]tulo|chapter|kapitel)\b(?:\s*(?:[0-9]+|[IVXLCDM]+))?(?:[\s:.\-–—]+.*)?$/i;
+  // Exige número arábico ou romano após Capítulo/Chapter/Kapitel e proíbe pontuação final de frase narrativa (.,!?)
+  const regexCabecalhoCap = /^\s*(?:cap[íi]tulo|chapter|kapitel)\s+(?:[0-9]+|[IVXLCDM]+)(?:[\s:.\-–—]+[^.!?]+)?$/i;
 
   const capitulosEncontrados = [];
   let capCorrente = null;
@@ -1265,7 +1289,12 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
     if (!linhaLimpa) continue;
     if (/^={10,}$/.test(linhaLimpa)) continue;
 
-    if (regexCabecalhoCap.test(linhaLimpa) && linhaLimpa.length <= 130) {
+    if (regexCabecalhoCap.test(linhaLimpa) && linhaLimpa.length <= 95) {
+      // Evita duplicar se o arquivo tiver "Capítulo 1 - Título" seguido imediatamente de "CAPÍTULO 1"
+      if (capCorrente && capCorrente.linhas.length === 0 &&
+          normalizarChave(capCorrente.cabecalhoBruto).startsWith(normalizarChave(linhaLimpa))) {
+        continue;
+      }
       if (capCorrente) capitulosEncontrados.push(capCorrente);
       capCorrente = {
         cabecalhoBruto: linhaLimpa,
@@ -1300,7 +1329,7 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
         : `Capítulo ${numPadrao}`;
     } else {
       const mSoNumero = tituloSidebar.match(/^(cap[íi]tulo|chapter|kapitel)\s*([0-9]+|[IVXLCDM]+)\s*$/i);
-      if (mSoNumero && item.linhas.length > 0 && item.linhas[0].length <= 75) {
+      if (mSoNumero && item.linhas.length > 0 && item.linhas[0].length <= 75 && !/[.!?]$/.test(item.linhas[0])) {
         tituloSidebar = `${tituloSidebar} - ${item.linhas[0]}`;
       }
     }
@@ -1696,21 +1725,23 @@ function reconstruirIndices(){
 
 /* ---------- TÍTULO DINÂMICO E CONTADOR ---------- */
 function extrairTitulo(texto){
-  const linhas = String(texto).split("\n");
-  const alvo = linhas.slice(0, 8);
-  for (let i=0;i<alvo.length;i++){
-    const m = alvo[i].trim().match(/^(?:CAP[IÍ]TULO|CHAPTER|KAPITEL)\s+([0-9]+|[IVXLCDM]+)\b[\s:.\-–—]*(.*)$/i);
+  const linhas = String(texto).split("\n").map(l => l.trim()).filter(Boolean);
+  const alvo = linhas.slice(0, 6);
+  for (let i = 0; i < alvo.length; i++){
+    const m = alvo[i].match(/^(?:CAP[IÍ]TULO|CHAPTER|KAPITEL)\s+([0-9]+|[IVXLCDM]+)\b[\s:.\-–—]*(.*)$/i);
     if (!m) continue;
     const prefixo = m[1].toUpperCase();
     let resto = m[2].replace(/^[-–—:.\s]+/,"").trim();
-    if (!resto){
-      const prox = linhas.slice(i+1).find(l => l.trim() !== "");
-      if (prox) resto = prox.trim();
+    if (!resto && linhas[i + 1]){
+      const cand = linhas[i + 1];
+      if (!/^(?:CAP[IÍ]TULO|CHAPTER|KAPITEL)\b/i.test(cand) && cand.length <= 70){
+        resto = cand;
+      }
     }
     return resto ? `Capítulo ${prefixo} - ${resto.slice(0,60)}` : `Capítulo ${prefixo}`;
   }
-  const primeira = linhas.find(l => l.trim() !== "");
-  return primeira ? primeira.trim().slice(0,60) : "Sem título";
+  const primeira = linhas[0];
+  return primeira ? primeira.slice(0,60) : "Sem título";
 }
 
 function atualizarTituloCapituloDinamico(){
@@ -1730,7 +1761,9 @@ function atualizarTituloCapituloDinamico(){
       if (!cap) continue;
       const tmp = document.createElement("div");
       tmp.innerHTML = html;
-      const novo = extrairTitulo(tmp.innerText || "");
+      const txt = (tmp.innerText || tmp.textContent || "").trim();
+      if (!txt) continue;
+      const novo = extrairTitulo(txt);
       if (cap.titulo !== novo) {
         cap.titulo = novo;
         const divHeader = $("editorContent").querySelector(`.cap-divider[data-cap-id="${capId}"] .cap-div-title`);
@@ -2298,6 +2331,7 @@ function criarDivisorCapituloHTML(capId) {
   return `<div class="cap-divider" data-cap-id="${esc(capId)}" contenteditable="false"><span class="cap-div-title">📑 ${titulo}</span><span>FLUXO CONTÍNUO</span></div>`;
 }
 
+/* ---------- CORREÇÃO: EXTRAÇÃO POR RANGE DO DOM ENTRE DIVISORES ---------- */
 function extrairBlocosCapitulosDoEditor() {
   const editor = $("editorContent");
   const clone = editor.cloneNode(true);
@@ -2306,19 +2340,47 @@ function extrairBlocosCapitulosDoEditor() {
   const blocos = {};
   if (capitulosCarregadosNaTela.length === 0) return blocos;
 
-  let idCorrente = capitulosCarregadosNaTela[0];
-  let containerTemp = document.createElement("div");
+  const divisores = Array.from(clone.querySelectorAll(".cap-divider"));
+  if (divisores.length === 0) {
+    blocos[capitulosCarregadosNaTela[0]] = clone.innerHTML;
+    return blocos;
+  }
 
-  Array.from(clone.childNodes).forEach(node => {
-    if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains("cap-divider")) {
-      blocos[idCorrente] = containerTemp.innerHTML;
-      idCorrente = node.getAttribute("data-cap-id") || idCorrente;
-      containerTemp = document.createElement("div");
-    } else {
-      containerTemp.appendChild(node.cloneNode(true));
-    }
+  // Isola o conteúdo entre cada divisor usando Range do DOM (impede mistura mesmo se um divisor estiver aninhado)
+  const doc = clone.ownerDocument;
+  let pontoInicio = doc.createRange();
+  pontoInicio.setStart(clone, 0);
+  pontoInicio.collapse(true);
+
+  let idAtual = capitulosCarregadosNaTela[0];
+
+  divisores.forEach(div => {
+    const r = doc.createRange();
+    r.setStart(pontoInicio.startContainer, pontoInicio.startOffset);
+    r.setEndBefore(div);
+
+    const frag = r.cloneContents();
+    const temp = doc.createElement("div");
+    temp.appendChild(frag);
+    temp.querySelectorAll(".cap-divider").forEach(el => el.remove());
+    blocos[idAtual] = temp.innerHTML;
+
+    idAtual = div.getAttribute("data-cap-id") || idAtual;
+    pontoInicio = doc.createRange();
+    pontoInicio.setStartAfter(div);
+    pontoInicio.collapse(true);
   });
-  blocos[idCorrente] = containerTemp.innerHTML;
+
+  // Conteúdo após o último divisor
+  const rFim = doc.createRange();
+  rFim.setStart(pontoInicio.startContainer, pontoInicio.startOffset);
+  rFim.setEnd(clone, clone.childNodes.length);
+  const fragFim = rFim.cloneContents();
+  const tempFim = doc.createElement("div");
+  tempFim.appendChild(fragFim);
+  tempFim.querySelectorAll(".cap-divider").forEach(el => el.remove());
+  blocos[idAtual] = tempFim.innerHTML;
+
   return blocos;
 }
 
