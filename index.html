@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO //V 4.1 - EEgg-ImpExp</title>
+<title>GraphZO //V 4.1.1 - EEgg-ImpExp</title>
 <!-- Importação da fonte Comfortaa -->
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <!-- Bibliotecas para leitura/escrita de DOCX e PDF -->
@@ -473,7 +473,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span> V 4.1 - EEgg-ImpExp</span></h1>
+    <h1>SYS_GRAPHZO // <span> V 4.1.1 - EEgg-ImpExp</span></h1>
     <div id="lastSavedBadge">🕒 Pronto para edição</div>
   </div>
 
@@ -503,7 +503,7 @@
       <button type="button" onclick="criarNovoCapitulo()">📑 +Cap.</button>
       <button type="button" class="btn-danger" onclick="deletarCapituloAtual()">🗑️ Cap.</button>
 
-      <!-- BOTÃO EXPORTAR (entre Cap. e Encadear) -->
+      <!-- BOTÃO EXPORTAR -->
       <div class="export-dropdown-wrap" id="wrapExportarHistoria">
         <button type="button" class="btn-purple" onclick="toggleMenuExportar(event)" title="Exportar história completa (todos os capítulos)">📤 Exportar ▾</button>
         <div class="export-menu" id="menuExportarHistoria">
@@ -514,7 +514,7 @@
         </div>
       </div>
 
-      <!-- BOTÃO IMPORTAR (entre Exportar e Encadear) -->
+      <!-- BOTÃO IMPORTAR -->
       <button type="button" class="btn-save" onclick="$('inputImportarHistoria').click()" title="Importar história (.html, .docx, .pdf, .txt) separando por Capítulo / Chapter / Kapitel">📥 Importar</button>
       <input type="file" id="inputImportarHistoria" accept=".html,.htm,.docx,.pdf,.txt,text/html,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="importarHistoriaArquivo(event)">
 
@@ -528,7 +528,7 @@
       <button type="button" onclick="irParaFimTexto()" title="Ir para o fim do texto">⟰</button>
       <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Comfortaa ao texto todo">𝐀𝒶</button>
       
-      <!-- Mecanismo de busca global em todos os capítulos -->
+      <!-- Mecanismo de busca global -->
       <div class="global-search-box" title="Buscar termo em todos os capítulos (Ctrl+F)">
         <span style="font-size:11px;padding-left:2px;">🔎</span>
         <input type="text" id="inputBuscaGlobal" placeholder="Buscar capítulos..." oninput="executarBuscaGlobal()" onkeydown="teclaBuscaGlobal(event)">
@@ -541,7 +541,7 @@
   </div>
 </div>
 
-<!-- Banner exibido apenas quando o dicionário não é encontrado na pasta interna/vinculada -->
+<!-- Banner exibido apenas quando o dicionário não é encontrado -->
 <div id="bannerPastaDic">
   <span>📖 Dicionário global (300k verbetes) não localizado na pasta interna/vinculada.</span>
   <div style="display:flex;gap:6px;">
@@ -820,17 +820,27 @@ function normalizarChave(texto){
     .replace(/\s+/g, " ")
     .trim().toLowerCase();
 }
+
+/* ---------- CORREÇÃO: b64encode seguro contra estouro de pilha ---------- */
 function b64encode(str){
   const bytes = new TextEncoder().encode(str);
-  let bin = "", passo = 0x8000;
-  for (let i=0;i<bytes.length;i+=passo) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+passo));
-  return btoa(bin);
+  let binary = "";
+  const chunkSz = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSz) {
+    const chunk = bytes.subarray(i, i + chunkSz);
+    for (let j = 0; j < chunk.length; j++) {
+      binary += String.fromCharCode(chunk[j]);
+    }
+  }
+  return btoa(binary);
 }
+
 function b64decode(b64){
   const bin = atob(String(b64).replace(/\s/g,""));
   const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
+
 function badge(texto, cor){
   const el = $("lastSavedBadge");
   el.textContent = texto;
@@ -924,7 +934,6 @@ function baixarBlobArquivo(blob, nomeArquivo) {
 }
 
 function gerarDocxBlobNativo(tituloLivro, capitulos) {
-  // Construtor DOCX (OpenXML ZIP puro sem dependências externas pesadas)
   const enc = new TextEncoder();
   const xmlEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -986,7 +995,6 @@ function gerarDocxBlobNativo(tituloLivro, capitulos) {
     }
   ];
 
-  // Empacotamento ZIP STORE (sem compressão) válido para OpenXML .docx
   const crcTable = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
     let c = i;
@@ -1140,7 +1148,8 @@ ${secoesHtml}
     toast("⏳ Gerando arquivo .PDF com todos os capítulos...", 4000);
 
     const containerPdf = document.createElement("div");
-    containerPdf.style.cssText = "background:#ffffff;color:#111827;font-family:'Comfortaa',sans-serif;padding:24px;line-height:1.65;font-size:13px;";
+    // Correção: posiciona o container fora da tela visível mas anexado ao DOM para o html2canvas renderizar corretamente
+    containerPdf.style.cssText = "position:absolute;left:-9999px;top:0;width:800px;background:#ffffff;color:#111827;font-family:'Comfortaa',sans-serif;padding:24px;line-height:1.65;font-size:13px;z-index:-9999;";
 
     capitulos.forEach((cap, idx) => {
       const sec = document.createElement("div");
@@ -1168,23 +1177,28 @@ ${secoesHtml}
       containerPdf.appendChild(sec);
     });
 
+    // Anexa temporariamente ao DOM para evitar páginas em branco
+    document.body.appendChild(containerPdf);
+
     try {
       await html2pdf().set({
         margin: [15, 15, 15, 15],
         filename: `${nomeBase}.pdf`,
         image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
       }).from(containerPdf).save();
       toast(`✅ História exportada em .PDF (${capitulos.length} capítulos)!`);
     } catch (err) {
       console.error(err);
       toast("❌ Falha ao gerar PDF: " + err.message);
+    } finally {
+      containerPdf.remove();
     }
   }
 }
 
-/* ---------- IMPORTAÇÃO DE HISTÓRIA (.HTML, .DOCX, .PDF, .TXT) ---------- */
+/* ---------- IMPORTAÇÃO DE HISTÓRIA ---------- */
 function extrairTextoDeHtmlImportado(htmlBruto) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(htmlBruto, "text/html");
@@ -1194,7 +1208,6 @@ function extrairTextoDeHtmlImportado(htmlBruto) {
   const linhas = [];
   if (blocos.length > 0) {
     blocos.forEach(el => {
-      // Evita duplicar divs que contêm outros blocos filhos
       if (el.tagName === "DIV" && el.querySelector("p, h1, h2, h3, h4, div")) return;
       const htmlComQuebras = el.innerHTML.replace(/<br\s*\/?>/gi, "\n");
       const tmp = document.createElement("div");
@@ -1242,7 +1255,6 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
     .replace(/\r/g, "\n")
     .split("\n");
 
-  // Detecta Capítulo, Chapter ou Kapitel no início da linha (com número arábico, romano ou subtítulo)
   const regexCabecalhoCap = /^\s*(?:cap[íi]tulo|chapter|kapitel)\b(?:\s*(?:[0-9]+|[IVXLCDM]+))?(?:[\s:.\-–—]+.*)?$/i;
 
   const capitulosEncontrados = [];
@@ -1251,7 +1263,6 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
   for (let i = 0; i < linhas.length; i++) {
     const linhaLimpa = linhas[i].replace(/\u00A0/g, " ").trim();
     if (!linhaLimpa) continue;
-    // Ignora separadores decorativos gerados por exportações TXT
     if (/^={10,}$/.test(linhaLimpa)) continue;
 
     if (regexCabecalhoCap.test(linhaLimpa) && linhaLimpa.length <= 130) {
@@ -1272,7 +1283,6 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
   }
   if (capCorrente) capitulosEncontrados.push(capCorrente);
 
-  // Filtra blocos completamente vazios
   const validos = capitulosEncontrados.filter(c => c.cabecalhoBruto || c.linhas.length > 0);
   if (validos.length === 0) return {};
 
@@ -1283,21 +1293,18 @@ function dividirTextoEmCapitulosMultilingue(textoCompleto, nomeArquivoFallback) 
     const capId = `cap_${baseTs}_${idx + 1}`;
     const numPadrao = idx + 1;
 
-    // Monta título limpo para a barra lateral
     let tituloSidebar = item.cabecalhoBruto;
     if (!tituloSidebar) {
       tituloSidebar = validos.length === 1
         ? (nomeArquivoFallback || `Capítulo ${numPadrao}`)
         : `Capítulo ${numPadrao}`;
     } else {
-      // Se a linha do capítulo só tiver "Capítulo 1" e a próxima linha parecer um subtítulo curto, combina no título da lista
       const mSoNumero = tituloSidebar.match(/^(cap[íi]tulo|chapter|kapitel)\s*([0-9]+|[IVXLCDM]+)\s*$/i);
       if (mSoNumero && item.linhas.length > 0 && item.linhas[0].length <= 75) {
         tituloSidebar = `${tituloSidebar} - ${item.linhas[0]}`;
       }
     }
 
-    // Monta o XHTML formatado no padrão do GraphZO
     const partesHtml = [];
     let pSeq = 1;
 
@@ -1397,7 +1404,6 @@ async function importarHistoriaArquivo(event) {
 
     toast(`✅ ${idsImportados.length} capítulo(s) importado(s) com sucesso!`);
 
-    // Se houver token do GitHub configurado, pergunta se já quer salvar na nuvem como história
     if (localStorage.getItem("gh_token")) {
       const enviarAgora = confirm(
         `☁️ Deseja salvar esta história importada (${idsImportados.length} capítulos) no GitHub agora?\n\n` +
@@ -1450,7 +1456,7 @@ async function dbGet(chave){
   }catch(e){ return undefined; }
 }
 
-/* ---------- SISTEMA DE PASTA INTERNA (OPFS) + PASTA FÍSICA DO DICIONÁRIO ---------- */
+/* ---------- SISTEMA DE PASTA INTERNA (OPFS) + PASTA FÍSICA ---------- */
 function parsearConteudoTxtParaTermos(conteudo) {
   const linhas = conteudo.split(/\r?\n/);
   const vistos = new Set();
@@ -1835,6 +1841,20 @@ function detectarEasterEggsTexto() {
     }
 }
 
+function detectarEasterEgg(){
+  if (abaAtual !== "editor") return;
+  const sel = window.getSelection();
+  if (!sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const node = range.startContainer;
+  let antes = "";
+  if (node.nodeType === Node.TEXT_NODE) antes = node.textContent.substring(0, range.startOffset);
+  if (!antes) return;
+  const tamanho = SEGREDO_EASTER_EGG.length;
+  const trecho = antes.slice(-tamanho).toLowerCase();
+  if (trecho === SEGREDO_EASTER_EGG) dispararEasterEgg();
+}
+
 function abrirModalImagem(src){
   if (!src){ toast("⚠️ Nenhuma imagem para exibir"); return; }
   const modalImg = $("modalImagemImg");
@@ -1879,7 +1899,6 @@ function irParaFimTexto() {
   editorArea.scrollTo({ top: editorArea.scrollHeight, behavior: "smooth" });
 }
 
-/* ---------- APLICAR FONTE COMFORTAA ---------- */
 function aplicarFonteConfortaa(){
   const editor = $("editorContent");
   if (!editor) return;
@@ -2041,20 +2060,6 @@ function aoDigitar(){
   detectarPopupAuto();
   detectarEasterEgg();
   detectarEasterEggsTexto();
-}
-
-function detectarEasterEgg(){
-  if (abaAtual !== "editor") return;
-  const sel = window.getSelection();
-  if (!sel.rangeCount) return;
-  const range = sel.getRangeAt(0);
-  const node = range.startContainer;
-  let antes = "";
-  if (node.nodeType === Node.TEXT_NODE) antes = node.textContent.substring(0, range.startOffset);
-  if (!antes) return;
-  const tamanho = SEGREDO_EASTER_EGG.length;
-  const trecho = antes.slice(-tamanho).toLowerCase();
-  if (trecho === SEGREDO_EASTER_EGG) dispararEasterEgg();
 }
 
 function detectarPopupAuto(){
@@ -2287,7 +2292,6 @@ function rolarParaCapituloNaTela(capId) {
   }
 }
 
-/* ---------- GERENCIAMENTO DE BLOCOS ENCADEADOS ---------- */
 function criarDivisorCapituloHTML(capId) {
   const cap = projetoLivro.capitulos[capId];
   const titulo = esc(cap?.titulo || capId);
@@ -2408,7 +2412,6 @@ function detectarCapituloAtivoPorCursor() {
   }
 }
 
-/* ---------- ENCADEAMENTO CONTÍNUO AO ROLAR/INSISTIR NO FIM ---------- */
 function configurarEncadeamentoContinuo(){
   const area = $("editorArea");
   let ultimoAcionamento = 0;
@@ -2458,7 +2461,7 @@ function configurarEncadeamentoContinuo(){
     tentativasNoFundo = 0;
 
     if (anexarProximoCapitulo(proximoId)) {
-      toast(`🔗 Encadeado: ${projetoLivro.capitulos[proximoId].titulo}`);
+      toast(`🔗 Encadear: ${projetoLivro.capitulos[proximoId].titulo}`);
     }
   }
 
@@ -2489,7 +2492,6 @@ function configurarEncadeamentoContinuo(){
   });
 }
 
-/* ---------- BUSCA GLOBAL EM TODOS OS CAPÍTULOS ---------- */
 function removerDestaquesDOM(container) {
   if (!container) return;
   const marks = container.querySelectorAll("mark.busca-highlight");
