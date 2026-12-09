@@ -3,7 +3,7 @@
     "titulo": "Última Memória da Terra",
     "autor": "Autor"
   },
-  "atualizadoEm": 1796819435552,
+  "atualizadoEm": 1796819453760,
   "capitulos": {
     "cap_1796302916171_1": {
       "titulo": "Capítulo 1 - Tempestade.Kentucky, 17 de outubro de 1977.O despertador toc",
@@ -244,7 +244,7 @@
       "papel": "Comunicação do Teddy",
       "caracteristicas": [],
       "imagemUrl": "",
-      "biografia_xhtml": "<p>Teddy palhaço(brincalhão) fala com o Beacon do passado;</p><p>Teddy formal fala com o Beacon do futuro;</p><p>Teddy apressado fala com o Beacon do presente.</p>"
+      "biografia_xhtml": "<p>Teddy palhaço(brincalhão) fala com o Beacon do passado; (passado de quando?)&nbsp;</p><p>Teddy formal fala com o Beacon do futuro;</p><p>Teddy apressado fala com o Beacon do presente.</p>"
     }
   ],
   "dicionarioRef": "dicionario_global.json"
