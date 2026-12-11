@@ -1986,42 +1986,87 @@ function irParaFimTexto() {
   a.scrollTo({ top: a.scrollHeight, behavior: "smooth" });
 }
 
-function aplicarFonteConfortaa(){
-  const editor = $("editorContent"); if (!editor) return;
+function aplicarFonteConfortaa() {
+  const editor = $("editorContent");
+  if (!editor) return;
+
   removerDestaquesDOM(editor);
-  editor.querySelectorAll("span, font").forEach(el => {
+
+  editor.querySelectorAll("h1, h2, h3, h4, h5, h6, div, blockquote, pre").forEach((bloco) => {
+    if (bloco.closest(".cap-divider") || bloco.classList.contains("cap-divider")) return;
+    if (bloco.classList.contains("global-search-box")) return;
+
+    const p = document.createElement("p");
+    if (bloco.id) p.id = bloco.id;
+    p.innerHTML = bloco.innerHTML;
+    bloco.replaceWith(p);
+  });
+
+  editor.querySelectorAll("span, font").forEach((el) => {
     if (el.closest(".cap-divider")) return;
     const parent = el.parentNode;
+    if (!parent) return;
     while (el.firstChild) parent.insertBefore(el.firstChild, el);
     parent.removeChild(el);
   });
-  let filhos = Array.from(editor.children).filter(el => el.tagName === "P");
+
+  let filhos = Array.from(editor.children).filter(
+    (el) => el.tagName === "P" && !el.classList.contains("cap-divider")
+  );
+
   if (filhos.length === 0 && (editor.textContent || "").trim()) {
-    const textoPuro = editor.innerHTML.replace(/<br\s*[\/]?>/gi, '\n');
-    const linhas = textoPuro.split('\n').map(l => l.trim()).filter(Boolean);
+    const textoPuro = editor.innerHTML.replace(/<br\s*\/?>/gi, "\n");
+    const linhas = textoPuro.split("\n").map((l) => l.trim()).filter(Boolean);
     editor.innerHTML = "";
     linhas.forEach((linha, idx) => {
       const p = document.createElement("p");
       p.id = capituloAtual + "_p" + (Date.now() + idx);
-      p.innerHTML = linha; editor.appendChild(p);
+      p.innerHTML = linha;
+      editor.appendChild(p);
     });
-    filhos = Array.from(editor.children).filter(el => el.tagName === "P");
+    filhos = Array.from(editor.children).filter(
+      (el) => el.tagName === "P" && !el.classList.contains("cap-divider")
+    );
   }
+
+  let tituloAplicado = false;
+
   filhos.forEach((el, idx) => {
     el.removeAttribute("style");
-    const txt = (el.textContent || "").trim();
-    const ehTituloPorTexto = /^(cap[íi]tulo|chapter|kapitel|kapter)\b/i.test(txt);
+    el.removeAttribute("color");
+    el.removeAttribute("face");
+    el.removeAttribute("size");
+
+    if (!el.id) {
+      el.id = capituloAtual + "_p" + (Date.now() + idx);
+    }
+
+    const txt = (el.textContent || "").replace(/\u200B/g, "").trim();
     const prev = el.previousElementSibling;
-    const ehPrimeiroAposDivisor = prev && prev.classList && prev.classList.contains("cap-divider");
+    const ehPrimeiroAposDivisor = !!(prev && prev.classList && prev.classList.contains("cap-divider"));
     const ehPrimeiroGeral = idx === 0;
+    const ehTituloPorTexto = /^(cap[íi]tulo|chapter|kapitel|kapter)\b/i.test(txt);
+
     el.style.fontFamily = "'Comfortaa', cursive, sans-serif";
     el.style.marginBottom = "1em";
-    if (ehTituloPorTexto || ehPrimeiroAposDivisor || ehPrimeiroGeral){
-      el.style.fontSize = "25px"; el.style.color = "#ebac54"; el.style.fontWeight = "bold"; el.style.lineHeight = "1.3";
+
+    const ehTituloCapitulo =
+      !tituloAplicado && (ehTituloPorTexto || ehPrimeiroAposDivisor || ehPrimeiroGeral);
+
+    if (ehTituloCapitulo) {
+      tituloAplicado = true;
+      el.style.fontSize = "25px";
+      el.style.color = "#ebac54";
+      el.style.fontWeight = "bold";
+      el.style.lineHeight = "1.3";
     } else {
-      el.style.fontSize = "18px"; el.style.color = "#ffffff"; el.style.fontWeight = "normal"; el.style.lineHeight = "1.5";
+      el.style.fontSize = "18px";
+      el.style.color = "#ffffff";
+      el.style.fontWeight = "normal";
+      el.style.lineHeight = "1.5";
     }
   });
+
   aoDigitar();
   toast("🎨 Formatação Comfortaa aplicada!");
 }
