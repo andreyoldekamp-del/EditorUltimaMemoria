@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V 4.2.2 - Editor de Última Memória</title>
+<title>GraphZO // V 4.2.1 - Editor de Última Memória</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -154,7 +154,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V 4.2.2 - Editor de Última Memória</span></h1>
+    <h1>SYS_GRAPHZO // <span>V 4.2.1 - Editor de Última Memória</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -209,7 +209,7 @@
       <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Comfortaa">🔤 Aa</button>
       <div class="global-search-box" title="Buscar (Ctrl+F)">
         <span style="font-size:11px;padding-left:2px;">🔍</span>
-        <input type="text" id="inputBuscaGlobal" placeholder="Buscar capítulos..." oninput="executarBuscaGlobal()" onkeydown="teclaBuscaGlobal(event)">
+        <input type="text" id="inputBuscaGlobal" placeholder="Buscar em todos..." oninput="executarBuscaGlobal()" onkeydown="teclaBuscaGlobal(event)">
         <span id="buscaGlobalCount">0/0</span>
         <button type="button" onclick="navegarBuscaGlobal(-1)" title="Anterior">🔼</button>
         <button type="button" onclick="navegarBuscaGlobal(1)" title="Próxima">🔽</button>
@@ -379,7 +379,7 @@
     <div class="atalho-linha"><span>Sublinhado</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">U</span></span></div>
     <div class="atalho-categoria">⚙️ UTILITÁRIOS</div>
     <div class="atalho-linha"><span>Fechar popup / modal</span><span class="atalho-teclas"><span class="tecla">Esc</span></span></div>
-    <div class="atalho-linha"><span>Buscar</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">F</span></span></div>
+    <div class="atalho-linha"><span>Buscar em todos os capítulos</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">F</span></span></div>
     <div class="atalho-linha"><span>Mostrar esta tela</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">/</span></span></div>
     <div class="easter-hint">"Você encontrou o protocolo. Use-o com sabedoria."</div>
   </div>
@@ -447,6 +447,8 @@ let bloqueioAvancoPorGesto = 0;
 let ultimaDigitacao = 0;
 let ultimoSnapshotAutomaticoTs = 0;
 
+let ocorrenciasBuscaDocumento = [];
+let indiceOcorrenciaGlobal = -1;
 let resultadosBuscaGlobal = [];
 let indiceResultadoAtual = -1;
 
@@ -881,25 +883,39 @@ function removerDestaquesDOM(container) {
   if (!container) return;
   container.querySelectorAll("mark.busca-highlight").forEach(m => {
     const parent = m.parentNode;
+    if (!parent) return;
     while (m.firstChild) parent.insertBefore(m.firstChild, m);
     parent.removeChild(m);
     parent.normalize();
   });
 }
 
-function executarBuscaGlobal() {
-  const termo = ($("inputBuscaGlobal")?.value || "").trim();
+function escaparRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function extrairTextoPuroDeHtml(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = String(html || "");
+  tmp.querySelectorAll(".cap-divider").forEach(el => el.remove());
+  tmp.querySelectorAll("mark.busca-highlight").forEach(m => {
+    const parent = m.parentNode;
+    if (!parent) return;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+    parent.normalize();
+  });
+  return tmp.textContent || tmp.innerText || "";
+}
+
+function aplicarDestaquesNoEditorAtual(termo, indiceLocalAlvo = 0) {
   const editor = $("editorContent");
   removerDestaquesDOM(editor);
   resultadosBuscaGlobal = [];
   indiceResultadoAtual = -1;
+  if (!editor || !termo) return null;
 
-  if (!termo) {
-    if ($("buscaGlobalCount")) $("buscaGlobalCount").textContent = "0/0";
-    return;
-  }
-
-  const regex = new RegExp(termo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+  const regex = new RegExp(escaparRegex(termo), "gi");
   const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
@@ -916,11 +932,14 @@ function executarBuscaGlobal() {
     const val = textNode.nodeValue;
     if (!regex.test(val)) return;
     regex.lastIndex = 0;
+
     const frag = document.createDocumentFragment();
     let lastIdx = 0;
     let m;
     while ((m = regex.exec(val)) !== null) {
-      if (m.index > lastIdx) frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+      if (m.index > lastIdx) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+      }
       const mark = document.createElement("mark");
       mark.className = "busca-highlight";
       mark.textContent = m[0];
@@ -928,34 +947,134 @@ function executarBuscaGlobal() {
       resultadosBuscaGlobal.push(mark);
       lastIdx = m.index + m[0].length;
     }
-    if (lastIdx < val.length) frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+    if (lastIdx < val.length) {
+      frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+    }
     textNode.parentNode.replaceChild(frag, textNode);
   });
 
-  if (resultadosBuscaGlobal.length > 0) {
-    indiceResultadoAtual = 0;
-    destacarResultadoAtual();
-  } else if ($("buscaGlobalCount")) {
-    $("buscaGlobalCount").textContent = "0/0";
+  if (!resultadosBuscaGlobal.length) return null;
+  const idxSeguro = Math.max(0, Math.min(indiceLocalAlvo, resultadosBuscaGlobal.length - 1));
+  indiceResultadoAtual = idxSeguro;
+  const alvo = resultadosBuscaGlobal[idxSeguro];
+  if (alvo) {
+    alvo.classList.add("atual");
+    bloqueioAutoScroll = agora() + 1200;
+    alvo.scrollIntoView({ behavior: "smooth", block: "center" });
   }
+  return alvo;
 }
 
-function destacarResultadoAtual() {
-  resultadosBuscaGlobal.forEach((m, i) => m.classList.toggle("atual", i === indiceResultadoAtual));
-  if ($("buscaGlobalCount")) {
-    $("buscaGlobalCount").textContent = `${indiceResultadoAtual + 1}/${resultadosBuscaGlobal.length}`;
+function atualizarContadorBuscaGlobal() {
+  const el = $("buscaGlobalCount");
+  if (!el) return;
+  if (!ocorrenciasBuscaDocumento.length) {
+    el.textContent = "0/0";
+    return;
   }
-  const atual = resultadosBuscaGlobal[indiceResultadoAtual];
-  if (atual) {
-    bloqueioAutoScroll = agora() + 1000;
-    atual.scrollIntoView({ behavior: "smooth", block: "center" });
+  const pos = indiceOcorrenciaGlobal >= 0 ? indiceOcorrenciaGlobal + 1 : 0;
+  el.textContent = `${pos}/${ocorrenciasBuscaDocumento.length}`;
+}
+
+function irParaOcorrenciaGlobal(idx, mostrarToastCapitulo = false) {
+  const termo = ($("inputBuscaGlobal")?.value || "").trim();
+  if (!termo || !ocorrenciasBuscaDocumento.length) {
+    atualizarContadorBuscaGlobal();
+    return;
+  }
+
+  indiceOcorrenciaGlobal =
+    ((idx % ocorrenciasBuscaDocumento.length) + ocorrenciasBuscaDocumento.length) %
+    ocorrenciasBuscaDocumento.length;
+
+  const oc = ocorrenciasBuscaDocumento[indiceOcorrenciaGlobal];
+  atualizarContadorBuscaGlobal();
+
+  if (abaAtual !== "editor") {
+    mudarAba("editor");
+  }
+
+  const mudouCapitulo = capituloAtual !== oc.capId || !capitulosCarregadosNaTela.includes(oc.capId);
+  if (mudouCapitulo) {
+    try { salvarCapituloAtualNaMemoria(); } catch (_) {}
+    carregarCapituloNaTela(oc.capId);
+    if (mostrarToastCapitulo) {
+      const capTitulo = sanitizarTituloCapitulo(
+        projetoLivro.capitulos[oc.capId]?.titulo,
+        oc.capId
+      );
+      toast(`🔍 ${capTitulo} (${indiceOcorrenciaGlobal + 1}/${ocorrenciasBuscaDocumento.length})`, 2200);
+    }
+  }
+
+  requestAnimationFrame(() => {
+    aplicarDestaquesNoEditorAtual(termo, oc.indiceNoCapitulo);
+  });
+}
+
+function executarBuscaGlobal() {
+  const termo = ($("inputBuscaGlobal")?.value || "").trim();
+  ocorrenciasBuscaDocumento = [];
+  resultadosBuscaGlobal = [];
+  indiceOcorrenciaGlobal = -1;
+  indiceResultadoAtual = -1;
+
+  if (!termo) {
+    removerDestaquesDOM($("editorContent"));
+    atualizarContadorBuscaGlobal();
+    return;
+  }
+
+  if (abaAtual === "editor") {
+    try { salvarCapituloAtualNaMemoria(); } catch (_) {}
+  }
+
+  const regex = new RegExp(escaparRegex(termo), "gi");
+  const idsOrdenados = obterIdsCapitulosOrdenados();
+
+  for (const capId of idsOrdenados) {
+    const cap = projetoLivro.capitulos?.[capId];
+    if (!cap) continue;
+
+    const textoCap =
+      abaAtual === "editor" && capId === capituloAtual
+        ? extrairTextoPuroDeHtml($("editorContent")?.innerHTML || cap.conteudo_xhtml || "")
+        : extrairTextoPuroDeHtml(cap.conteudo_xhtml || "");
+
+    regex.lastIndex = 0;
+    let contadorLocal = 0;
+    let match;
+    while ((match = regex.exec(textoCap)) !== null) {
+      ocorrenciasBuscaDocumento.push({
+        capId,
+        indiceNoCapitulo: contadorLocal,
+        trecho: match[0]
+      });
+      contadorLocal++;
+      if (match[0].length === 0) regex.lastIndex++;
+    }
+  }
+
+  if (ocorrenciasBuscaDocumento.length > 0) {
+    const idxNoCapAtual = ocorrenciasBuscaDocumento.findIndex(o => o.capId === capituloAtual);
+    irParaOcorrenciaGlobal(idxNoCapAtual >= 0 ? idxNoCapAtual : 0, false);
+  } else {
+    removerDestaquesDOM($("editorContent"));
+    atualizarContadorBuscaGlobal();
   }
 }
 
 function navegarBuscaGlobal(delta) {
-  if (!resultadosBuscaGlobal.length) return;
-  indiceResultadoAtual = (indiceResultadoAtual + delta + resultadosBuscaGlobal.length) % resultadosBuscaGlobal.length;
-  destacarResultadoAtual();
+  const termo = ($("inputBuscaGlobal")?.value || "").trim();
+  if (!termo) return;
+
+  if (!ocorrenciasBuscaDocumento.length) {
+    executarBuscaGlobal();
+    return;
+  }
+
+  const proximoIdx = (indiceOcorrenciaGlobal < 0 ? 0 : indiceOcorrenciaGlobal) + delta;
+  irParaOcorrenciaGlobal(proximoIdx, true);
 }
 
 function teclaBuscaGlobal(e) {
@@ -967,10 +1086,12 @@ function teclaBuscaGlobal(e) {
 
 function limparBuscaGlobal() {
   if ($("inputBuscaGlobal")) $("inputBuscaGlobal").value = "";
-  removerDestaquesDOM($("editorContent"));
+  ocorrenciasBuscaDocumento = [];
   resultadosBuscaGlobal = [];
+  indiceOcorrenciaGlobal = -1;
   indiceResultadoAtual = -1;
-  if ($("buscaGlobalCount")) $("buscaGlobalCount").textContent = "0/0";
+  removerDestaquesDOM($("editorContent"));
+  atualizarContadorBuscaGlobal();
 }
 
 function renderizarListaPersonagens() {
@@ -1872,15 +1993,14 @@ function atualizarTituloCapituloDinamico(){
   if (capitulosCarregadosNaTela.length <= 1) {
     const cap = projetoLivro.capitulos[capituloAtual];
     if (!cap) return;
-    const novo = extrairTitulo($("editorContent").innerText || "");
+    const novo = extrairTitulo(extrairTextoPuroDeHtml($("editorContent").innerHTML || ""));
     if (cap.titulo !== novo){ cap.titulo = novo; mudou = true; }
   } else {
     const blocos = extrairBlocosCapitulosDoEditor();
     for (const [capId, html] of Object.entries(blocos)) {
       const cap = projetoLivro.capitulos[capId];
       if (!cap) continue;
-      const tmp = document.createElement("div"); tmp.innerHTML = html;
-      const novo = extrairTitulo(tmp.innerText || "");
+      const novo = extrairTitulo(extrairTextoPuroDeHtml(html));
       if (cap.titulo !== novo) {
         cap.titulo = novo;
         const divHeader = $("editorContent").querySelector(`.cap-divider[data-cap-id="${capId}"] .cap-div-title`);
@@ -1893,7 +2013,7 @@ function atualizarTituloCapituloDinamico(){
 }
 
 function atualizarContador(){
-  const texto = $("editorContent").innerText || "";
+  const texto = extrairTextoPuroDeHtml($("editorContent").innerHTML || "");
   const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
   $("wordCount").textContent = `PALAVRAS: ${palavras}`;
 }
@@ -2214,6 +2334,18 @@ function aoDigitar(){
   try { detectarEasterEggsTexto(); } catch(e){ console.warn("easterTxt:", e); }
 }
 
+function extrairHtmlSemBusca(container) {
+  if (!container) return "";
+  const clone = container.cloneNode(true);
+  clone.querySelectorAll("mark.busca-highlight").forEach(m => {
+    const parent = m.parentNode;
+    if (!parent) return;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+  });
+  return clone.innerHTML || "";
+}
+
 function salvarCapituloAtualNaMemoria() {
   const editor = $("editorContent");
   if (!editor) return;
@@ -2221,8 +2353,8 @@ function salvarCapituloAtualNaMemoria() {
   if (capitulosCarregadosNaTela.length <= 1) {
     const cap = projetoLivro.capitulos[capituloAtual];
     if (!cap) return;
-    const htmlAtual = editor.innerHTML || "";
-    const textoAtual = (editor.innerText || editor.textContent || "").trim();
+    const htmlAtual = extrairHtmlSemBusca(editor);
+    const textoAtual = htmlAtual.replace(/<[^>]+>/g, "").replace(/&nbsp;/g," ").trim();
     const htmlAntigo = cap.conteudo_xhtml || "";
     const textoAntigo = htmlAntigo.replace(/<[^>]+>/g, "").replace(/&nbsp;/g," ").trim();
 
@@ -2402,7 +2534,7 @@ async function lerArquivoGitHubCompleto(caminhoArquivo, ref = "main") {
   if (!rBlob.ok) throw new Error(`HTTP ${rBlob.status} ao ler blob ${meta.sha.slice(0,7)}`);
   const blobData = await rBlob.json();
   if (!blobData.content) throw new Error(`Blob ${meta.sha.slice(0,7)} retornou vazio.`);
-  return { texto: b64decode(blobData.content), sha: meta.sha, size: blobData.size || meta.size };
+  return { texto: b64decode(blobData.content), sha: meta.sha, size: meta.size || meta.size };
 }
 
 async function listarCommitsGitHub(silencioso = false) {
