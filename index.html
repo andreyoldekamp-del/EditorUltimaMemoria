@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V 4.2.1 - Editor de Última Memória</title>
+<title>GraphZO // V 4.2.2 - Editor de Última Memória</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -67,7 +67,7 @@
   .item-card>div{min-width:0;overflow:hidden}
   .item-card strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item-card.active{border-color:var(--accent-cyan);background:#082f49}
-  .item-card.loaded-badge::after{content:"?";color:var(--success);font-size:9px;flex-shrink:0;}
+  .item-card.loaded-badge::after{content:"●";color:var(--success);font-size:9px;flex-shrink:0;}
   .editor-area{flex:1;display:flex;flex-direction:column;background:var(--bg-base);overflow-y:auto;padding:12px;scroll-behavior:smooth;height:100%;width:100%;}
   #editorContent{width:100%;flex:1;min-height:100%;background:var(--bg-card);padding:18px;border-radius:4px;border:1px solid var(--border-neon);outline:none;font-family:'Comfortaa',cursive,sans-serif;font-size:14px;line-height:1.6;color:#fff;}
   #editorContent p{margin-bottom:1em}
@@ -154,87 +154,87 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V 4.2.1 - Editor de Última Memória</span></h1>
-    <div id="lastSavedBadge">? Pronto para edição</div>
+    <h1>SYS_GRAPHZO // <span>V 4.2.2 - Editor de Última Memória</span></h1>
+    <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
   <div class="unified-controls">
-    <button type="button" onclick="mudarAba('editor')">? Editor</button>
-    <button type="button" onclick="mudarAba('personagens')">? Elenco</button>
-    <button type="button" onclick="mudarAba('dicionario')">? Dicionário</button>
+    <button type="button" onclick="mudarAba('editor')">✍️ Editor</button>
+    <button type="button" onclick="mudarAba('personagens')">🎭 Elenco</button>
+    <button type="button" onclick="mudarAba('dicionario')">📖 Dicionário</button>
 
     <div class="ctrl-sep"></div>
 
-    <button type="button" class="btn-github" onclick="abrirGitHubDireto()" title="Abrir repositório no GitHub">? GitHub</button>
-    <button type="button" onclick="configurarGitHub()">? Config</button>
-    <button type="button" onclick="sincronizarTudo()">? Puxar</button>
-    <button type="button" class="btn-save" onclick="salvarNoGitHub()">? Salvar</button>
-    <button type="button" class="btn-warn" onclick="forcarSalvamento()">? Forçar</button>
-    <button type="button" onclick="listarCommitsGitHub()">?? Versões</button>
+    <button type="button" class="btn-github" onclick="abrirGitHubDireto()" title="Abrir repositório no GitHub">🐙 GitHub</button>
+    <button type="button" onclick="configurarGitHub()">⚙️ Config</button>
+    <button type="button" onclick="sincronizarTudo()">⬇️ Puxar</button>
+    <button type="button" class="btn-save" onclick="salvarNoGitHub()">⬆️ Salvar</button>
+    <button type="button" class="btn-warn" onclick="forcarSalvamento()">⚡ Forçar</button>
+    <button type="button" onclick="listarCommitsGitHub()">🕒 Versões</button>
     <select id="selectCommits" onchange="carregarVersaoSelecionada()" style="max-width:140px">
-      <option value="">-- Versões --</option>
+      <option value="">🕒 -- Versões --</option>
     </select>
-    <button type="button" class="btn-danger" onclick="descartarVersaoAtual()" title="Limpar seleção">?</button>
+    <button type="button" class="btn-danger" onclick="descartarVersaoAtual()" title="Limpar seleção">❌</button>
 
-    <button type="button" class="btn-warn" onclick="diagnosticarTodosCommits()" title="Varre commits via Git Blobs API (sem limite de 1MB) e abre painel visual">?? Diagnosticar</button>
-    <button type="button" onclick="restaurarPorSHA()" title="Restaurar commit específico por SHA">?? Restaurar SHA</button>
-    <button type="button" onclick="listarBackupsLocais()" title="Ver e restaurar backups locais instantâneos">?? Backups</button>
+    <button type="button" class="btn-warn" onclick="diagnosticarTodosCommits()" title="Varre commits via Git Blobs API (sem limite de 1MB) e abre painel visual">🔎 Diagnosticar</button>
+    <button type="button" onclick="restaurarPorSHA()" title="Restaurar commit específico por SHA">🧬 Restaurar SHA</button>
+    <button type="button" onclick="listarBackupsLocais()" title="Ver e restaurar backups locais instantâneos">💽 Backups</button>
 
     <span id="toolbarEditor" style="display:inline-flex;align-items:center;gap:4px;">
       <div class="ctrl-sep"></div>
-      <button type="button" onclick="formatar('bold')"><b>B</b></button>
-      <button type="button" onclick="formatar('italic')"><i>I</i></button>
-      <button type="button" onclick="formatar('underline')"><u>U</u></button>
-      <button type="button" onclick="inserirParagrafoID()">¶ Parág.</button>
-      <button type="button" onclick="criarNovoCapitulo()">+ +Cap.</button>
-      <button type="button" class="btn-danger" onclick="deletarCapituloAtual()">?? Cap.</button>
+      <button type="button" onclick="formatar('bold')">🅱️ <b>B</b></button>
+      <button type="button" onclick="formatar('italic')">🖋️ <i>I</i></button>
+      <button type="button" onclick="formatar('underline')">📏 <u>U</u></button>
+      <button type="button" onclick="inserirParagrafoID()">¶️ Parág.</button>
+      <button type="button" onclick="criarNovoCapitulo()">➕ +Cap.</button>
+      <button type="button" class="btn-danger" onclick="deletarCapituloAtual()">🗑️ Cap.</button>
       <div class="export-dropdown-wrap" id="wrapExportarHistoria">
-        <button type="button" class="btn-purple" onclick="toggleMenuExportar(event)" title="Exportar história completa">?? Exportar ?</button>
+        <button type="button" class="btn-purple" onclick="toggleMenuExportar(event)" title="Exportar história completa">📤 Exportar ▾</button>
         <div class="export-menu" id="menuExportarHistoria">
-          <button type="button" onclick="exportarHistoriaCompleta('json')">?? Backup .JSON</button>
-          <button type="button" onclick="exportarHistoriaCompleta('html')">?? Exportar .HTML</button>
-          <button type="button" onclick="exportarHistoriaCompleta('docx')">?? Exportar .DOCX</button>
-          <button type="button" onclick="exportarHistoriaCompleta('pdf')">?? Exportar .PDF</button>
-          <button type="button" onclick="exportarHistoriaCompleta('txt')">?? Exportar .TXT</button>
+          <button type="button" onclick="exportarHistoriaCompleta('json')">🗂️ Backup .JSON</button>
+          <button type="button" onclick="exportarHistoriaCompleta('html')">🌐 Exportar .HTML</button>
+          <button type="button" onclick="exportarHistoriaCompleta('docx')">📘 Exportar .DOCX</button>
+          <button type="button" onclick="exportarHistoriaCompleta('pdf')">📕 Exportar .PDF</button>
+          <button type="button" onclick="exportarHistoriaCompleta('txt')">📃 Exportar .TXT</button>
         </div>
       </div>
-      <button type="button" class="btn-save" onclick="$('inputImportarHistoria').click()" title="Importar história (.json, .html, .docx, .pdf, .txt)">?? Importar</button>
+      <button type="button" class="btn-save" onclick="$('inputImportarHistoria').click()" title="Importar história (.json, .html, .docx, .pdf, .txt)">📥 Importar</button>
       <input type="file" id="inputImportarHistoria" accept=".json,.html,.htm,.docx,.pdf,.txt,application/json,text/html,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="importarHistoriaArquivo(event)">
-      <label class="chk-inline"><input type="checkbox" id="togglePopupAuto" checked> ?? Popup</label>
-      <label class="chk-inline" title="Avança ou cria a próxima página ao forçar para baixo no fim"><input type="checkbox" id="toggleAutoProximo" checked> ? Próxima ao fim</label>
-      <button type="button" onclick="irParaCapituloAnterior()" title="Capítulo anterior">? Cap.</button>
-      <button type="button" onclick="irParaProximoCapitulo()" title="Próximo capítulo">Cap. ?</button>
-      <button type="button" onclick="irParaInicioTexto()" title="Início">?</button>
-      <button type="button" onclick="irParaFimTexto()" title="Fim">?</button>
-      <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Comfortaa">Aa</button>
+      <label class="chk-inline"><input type="checkbox" id="togglePopupAuto" checked> 💬 Popup</label>
+      <label class="chk-inline" title="Avança ou cria a próxima página ao forçar para baixo no fim"><input type="checkbox" id="toggleAutoProximo" checked> ⤵️ Próxima ao fim</label>
+      <button type="button" onclick="irParaCapituloAnterior()" title="Capítulo anterior">⏮️ Cap.</button>
+      <button type="button" onclick="irParaProximoCapitulo()" title="Próximo capítulo">⏭️ Cap.</button>
+      <button type="button" onclick="irParaInicioTexto()" title="Início">🔝</button>
+      <button type="button" onclick="irParaFimTexto()" title="Fim">🔚</button>
+      <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Comfortaa">🔤 Aa</button>
       <div class="global-search-box" title="Buscar (Ctrl+F)">
-        <span style="font-size:11px;padding-left:2px;">??</span>
+        <span style="font-size:11px;padding-left:2px;">🔍</span>
         <input type="text" id="inputBuscaGlobal" placeholder="Buscar capítulos..." oninput="executarBuscaGlobal()" onkeydown="teclaBuscaGlobal(event)">
         <span id="buscaGlobalCount">0/0</span>
-        <button type="button" onclick="navegarBuscaGlobal(-1)" title="Anterior">?</button>
-        <button type="button" onclick="navegarBuscaGlobal(1)" title="Próxima">?</button>
-        <button type="button" onclick="limparBuscaGlobal()" title="Limpar">?</button>
+        <button type="button" onclick="navegarBuscaGlobal(-1)" title="Anterior">🔼</button>
+        <button type="button" onclick="navegarBuscaGlobal(1)" title="Próxima">🔽</button>
+        <button type="button" onclick="limparBuscaGlobal()" title="Limpar">✖️</button>
       </div>
     </span>
   </div>
 </div>
 
 <div id="bannerPastaDic">
-  <span>?? Dicionário global (300k verbetes) não localizado na pasta interna/vinculada.</span>
+  <span>📚 Dicionário global (300k verbetes) não localizado na pasta interna/vinculada.</span>
   <div style="display:flex;gap:6px;">
-    <button type="button" class="btn-purple" onclick="selecionarPastaDicionario(true)">?? Abrir pasta do dicionário</button>
-    <button type="button" onclick="$('bannerPastaDic').style.display='none'">?</button>
+    <button type="button" class="btn-purple" onclick="selecionarPastaDicionario(true)">📂 Abrir pasta do dicionário</button>
+    <button type="button" onclick="$('bannerPastaDic').style.display='none'">❌</button>
   </div>
 </div>
 
 <div class="main-container" id="containerEditor">
   <aside class="sidebar" id="sidebarCapitulos">
     <div class="sidebar-header">
-      <span class="cap-title-label">?? CAPÍTULOS</span>
+      <span class="cap-title-label">📖 CAPÍTULOS</span>
       <div style="display:flex;align-items:center;gap:6px;">
         <span id="capCount" style="color:var(--text-muted)">0</span>
-        <button type="button" id="btnCapDesktop" class="btn-cap-desktop" onclick="toggleCapDesktop()" style="width:28px;height:24px;min-height:24px;padding:0;font-size:11px;" title="Compactar lateralmente">?</button>
-        <button type="button" id="btnCapMobile" class="btn-cap-mobile" onclick="toggleCapMobile()" style="width:28px;height:24px;min-height:24px;padding:0;font-size:11px;" title="Compactar altura">??</button>
+        <button type="button" id="btnCapDesktop" class="btn-cap-desktop" onclick="toggleCapDesktop()" style="width:28px;height:24px;min-height:24px;padding:0;font-size:11px;" title="Compactar lateralmente">◀️</button>
+        <button type="button" id="btnCapMobile" class="btn-cap-mobile" onclick="toggleCapMobile()" style="width:28px;height:24px;min-height:24px;padding:0;font-size:11px;" title="Compactar altura">↕️</button>
       </div>
     </div>
     <div class="list-container" id="chaptersList"></div>
@@ -247,8 +247,8 @@
 <div class="main-container" id="painelPersonagens" style="display:none">
   <aside class="sidebar">
     <div class="sidebar-header">
-      <span>? ELENCO (<span id="charCount">0</span>)</span>
-      <button type="button" onclick="criarNovoPersonagem()">+ NOVO</button>
+      <span>🎭 ELENCO (<span id="charCount">0</span>)</span>
+      <button type="button" onclick="criarNovoPersonagem()">➕ NOVO</button>
     </div>
     <div class="list-container" id="listaPersonagens"></div>
   </aside>
@@ -261,7 +261,7 @@
             <span class="no-photo" id="charNoPhotoText">Sem foto</span>
           </div>
           <input type="file" id="charImageInput" accept="image/*" style="display:none" onchange="carregarImagemPersonagem(event)">
-          <button type="button" onclick="document.getElementById('charImageInput').click()" style="font-size:10px;padding:4px 8px;min-height:26px">?? Escolher foto</button>
+          <button type="button" onclick="document.getElementById('charImageInput').click()" style="font-size:10px;padding:4px 8px;min-height:26px">🖼️ Escolher foto</button>
         </div>
         <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:8px">
           <input type="text" id="charNome" class="campo" placeholder="Nome do Personagem" oninput="atualizarPersonagemAtual()">
@@ -271,7 +271,7 @@
       </div>
       <label class="rotulo">BIOGRAFIA:</label>
       <div id="charBiografia" contenteditable="true" class="area-edit" oninput="atualizarPersonagemAtual()" style="min-height:140px"></div>
-      <div style="margin-top:12px;text-align:right"><button type="button" class="btn-danger" onclick="deletarPersonagemAtual()">?? Excluir</button></div>
+      <div style="margin-top:12px;text-align:right"><button type="button" class="btn-danger" onclick="deletarPersonagemAtual()">🗑️ Excluir</button></div>
     </div>
   </div>
 </div>
@@ -279,11 +279,11 @@
 <div class="main-container" id="painelDicionario" style="display:none">
   <aside class="sidebar">
     <div class="sidebar-header">
-      <span>? TERMOS (<span id="termCount">0</span>)</span>
-      <button type="button" onclick="criarNovoTermo()">+ NOVO</button>
+      <span>📖 TERMOS (<span id="termCount">0</span>)</span>
+      <button type="button" onclick="criarNovoTermo()">➕ NOVO</button>
     </div>
     <div style="padding:8px;border-bottom:1px solid var(--border-neon)">
-      <input type="text" id="buscaTermos" class="campo" placeholder="?? filtrar termos..." oninput="renderizarListaTermos()">
+      <input type="text" id="buscaTermos" class="campo" placeholder="🔎 filtrar termos..." oninput="renderizarListaTermos()">
     </div>
     <div class="list-container" id="listaTermos"></div>
     <div id="dicInfo" style="padding:6px 8px;font-size:10px;color:var(--text-muted);border-top:1px solid var(--border-neon)"></div>
@@ -294,14 +294,14 @@
         <div>
           <strong>Base global (.txt) &amp; Pasta Persistente</strong>
           <div style="font-size:10px;color:var(--text-muted)">Formato: termo = Categoria ? definição</div>
-          <div id="statusPastaDic" style="font-size:10px;color:var(--accent-purple);margin-top:4px;">?? Pasta interna OPFS ativa</div>
+          <div id="statusPastaDic" style="font-size:10px;color:var(--accent-purple);margin-top:4px;">📁 Pasta interna OPFS ativa</div>
           <label style="font-size:11px;display:flex;align-items:center;gap:5px;margin-top:6px;cursor:pointer">
             <input type="checkbox" id="chkSubstituirBase"> substituir base (desmarcado = mesclar)
           </label>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-purple" onclick="selecionarPastaDicionario(true)">?? Pasta do Dicionário</button>
-          <label class="file-btn">?? Carregar .txt
+          <button type="button" class="btn-purple" onclick="selecionarPastaDicionario(true)">📂 Pasta do Dicionário</button>
+          <label class="file-btn">📄 Carregar .txt
             <input type="file" id="txtBaseInput" accept=".txt,text/plain" style="display:none" onchange="importarBaseTxt(event)">
           </label>
         </div>
@@ -313,10 +313,10 @@
       <label class="rotulo">DEFINIÇÃO:</label>
       <div id="termoDefinicao" contenteditable="true" class="area-edit" oninput="atualizarTermoAtual()" style="min-height:120px"></div>
       <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-        <button type="button" onclick="exportarDicionarioJson()">?? Exportar JSON</button>
-        <button type="button" class="btn-save" onclick="salvarDicionarioGitHub(true)">? Salvar Dicionário</button>
-        <button type="button" onclick="resetarDicionarioGitHub()">?? Resetar remoto</button>
-        <button type="button" class="btn-danger" onclick="deletarTermoAtual()">?? Excluir</button>
+        <button type="button" onclick="exportarDicionarioJson()">📤 Exportar JSON</button>
+        <button type="button" class="btn-save" onclick="salvarDicionarioGitHub(true)">⬆️ Salvar Dicionário</button>
+        <button type="button" onclick="resetarDicionarioGitHub()">🗑️ Resetar remoto</button>
+        <button type="button" class="btn-danger" onclick="deletarTermoAtual()">🗑️ Excluir</button>
       </div>
     </div>
   </div>
@@ -326,8 +326,8 @@
   <div class="popup-header" id="popupHeader">
     <span id="popupBadge" class="badge-tipo">TIPO</span>
     <div style="display:flex;gap:4px;align-items:center;">
-      <button type="button" id="btnPopupEditarHeader" onclick="popupEditar()" style="padding:2px 6px;min-height:26px;font-size:11px;display:none;">? Editar</button>
-      <button type="button" onclick="fecharPopup()" style="padding:2px 8px;min-height:26px;font-size:11px">?</button>
+      <button type="button" id="btnPopupEditarHeader" onclick="popupEditar()" style="padding:2px 6px;min-height:26px;font-size:11px;display:none;">✍️ Editar</button>
+      <button type="button" onclick="fecharPopup()" style="padding:2px 8px;min-height:26px;font-size:11px">❌</button>
     </div>
   </div>
   <img id="popupImagem" class="popup-imagem" src="" alt="Imagem">
@@ -335,20 +335,19 @@
   <div id="popupSub" class="popup-sub">Categoria / Papel</div>
   <div id="popupSignificado" class="popup-significado">Significado...</div>
   <div class="popup-acoes">
-    <button type="button" id="btnPopupAdd" class="btn-purple" onclick="popupAdicionar()">+ Adicionar ao dicionário</button>
+    <button type="button" id="btnPopupAdd" class="btn-purple" onclick="popupAdicionar()">➕ Adicionar ao dicionário</button>
   </div>
 </div>
 
-<!-- MODAL DE RECUPERAÇÃO VISUAL (BACKUPS LOCAIS & COMMITS BLOBS) -->
 <div id="modalRecuperacao" onclick="if(event.target===this)fecharModalRecuperacao()">
   <div class="modal-conteudo">
-    <button type="button" class="modal-fechar" onclick="fecharModalRecuperacao()">?</button>
-    <div class="modal-titulo" id="modalRecTitulo">?? CENTRAL DE RECUPERAÇÃO</div>
+    <button type="button" class="modal-fechar" onclick="fecharModalRecuperacao()">❌</button>
+    <div class="modal-titulo" id="modalRecTitulo">🛠️ CENTRAL DE RECUPERAÇÃO</div>
     <div class="modal-subtitulo" id="modalRecSubtitulo">Snapshots locais e commits do GitHub</div>
     <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap;">
-      <button type="button" class="btn-save" onclick="criarBackupRapidoManual()">+ Criar Backup Agora</button>
-      <button type="button" onclick="listarBackupsLocais()">?? Ver Backups Locais</button>
-      <button type="button" class="btn-warn" onclick="diagnosticarTodosCommits()">?? Varrer Commits GitHub</button>
+      <button type="button" class="btn-save" onclick="criarBackupRapidoManual()">➕ Criar Backup Agora</button>
+      <button type="button" onclick="listarBackupsLocais()">💽 Ver Backups Locais</button>
+      <button type="button" class="btn-warn" onclick="diagnosticarTodosCommits()">🔎 Varrer Commits GitHub</button>
     </div>
     <div id="modalRecLista"></div>
   </div>
@@ -356,29 +355,29 @@
 
 <div id="modalAtalhos" onclick="if(event.target===this)fecharModalAtalhos()">
   <div class="modal-conteudo">
-    <button type="button" class="modal-fechar" onclick="fecharModalAtalhos()">?</button>
-    <div class="modal-titulo">? PROTOCOLO SECRETO ?</div>
+    <button type="button" class="modal-fechar" onclick="fecharModalAtalhos()">❌</button>
+    <div class="modal-titulo">✦ PROTOCOLO SECRETO ✦</div>
     <div class="modal-subtitulo">ATALHOS DO EDITOR DE ÚLTIMA MEMÓRIA</div>
-    <div class="atalho-categoria">? SALVAMENTO &amp; NUVEM</div>
+    <div class="atalho-categoria">☁️ SALVAMENTO &amp; NUVEM</div>
     <div class="atalho-linha"><span>Salvar tudo na nuvem</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">S</span></span></div>
     <div class="atalho-linha"><span>Forçar salvamento (local + nuvem)</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">F</span></span></div>
     <div class="atalho-linha"><span>Salvar só o dicionário</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">S</span></span></div>
     <div class="atalho-linha"><span>Puxar do GitHub</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">P</span></span></div>
     <div class="atalho-linha"><span>Exportar dicionário JSON</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">E</span></span></div>
-    <div class="atalho-categoria">?? NAVEGAÇÃO ENTRE ABAS</div>
+    <div class="atalho-categoria">🗂️ NAVEGAÇÃO ENTRE ABAS</div>
     <div class="atalho-linha"><span>Aba Editor</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">1</span></span></div>
     <div class="atalho-linha"><span>Aba Personagens</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">2</span></span></div>
     <div class="atalho-linha"><span>Aba Dicionário</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">3</span></span></div>
-    <div class="atalho-categoria">? CRIAÇÃO RÁPIDA</div>
+    <div class="atalho-categoria">✦ CRIAÇÃO RÁPIDA</div>
     <div class="atalho-linha"><span>Novo capítulo</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">N</span></span></div>
     <div class="atalho-linha"><span>Novo personagem</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">N</span></span></div>
     <div class="atalho-linha"><span>Novo termo</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">D</span></span></div>
     <div class="atalho-linha"><span>Inserir parágrafo ID</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Enter</span></span></div>
-    <div class="atalho-categoria">? FORMATAÇÃO DE TEXTO</div>
+    <div class="atalho-categoria">✍️ FORMATAÇÃO DE TEXTO</div>
     <div class="atalho-linha"><span>Negrito</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">B</span></span></div>
     <div class="atalho-linha"><span>Itálico</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">I</span></span></div>
     <div class="atalho-linha"><span>Sublinhado</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">U</span></span></div>
-    <div class="atalho-categoria">? UTILITÁRIOS</div>
+    <div class="atalho-categoria">⚙️ UTILITÁRIOS</div>
     <div class="atalho-linha"><span>Fechar popup / modal</span><span class="atalho-teclas"><span class="tecla">Esc</span></span></div>
     <div class="atalho-linha"><span>Buscar</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">F</span></span></div>
     <div class="atalho-linha"><span>Mostrar esta tela</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">/</span></span></div>
@@ -388,7 +387,7 @@
 
 <div id="modalImagem" onclick="if(event.target===this)fecharModalImagem()">
   <div class="modal-imagem-conteudo">
-    <button type="button" class="modal-imagem-fechar" onclick="fecharModalImagem()">?</button>
+    <button type="button" class="modal-imagem-fechar" onclick="fecharModalImagem()">❌</button>
     <img id="modalImagemImg" class="modal-imagem-img" src="" alt="Imagem ampliada">
   </div>
 </div>
@@ -401,10 +400,6 @@
 </div>
 
 <script>
-/* ============================================================
-   GRAPHZO v4.2.1 — BLINDADO CONTRA PERDA DE DADOS
-   ============================================================ */
-
 const REPO_PADRAO = "andreyoldekamp-del/EditorUltimaMemoria";
 const ARQ_HISTORIA = "historia.json";
 const ARQ_DICIONARIO = "dicionario_global.json";
@@ -463,7 +458,6 @@ const SEGREDO_PROXIMO_LISTA = ["_próximo capítulo", "_proximo capítulo", "_pr
 const $ = id => document.getElementById(id);
 const agora = () => Date.now();
 
-/* ---------- UTILITÁRIOS ---------- */
 function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t = setTimeout(()=>fn(...a), ms); }; }
 function toast(msg, ms=3000){
@@ -477,6 +471,14 @@ function normalizarChave(texto){
     .replace(/\s+/g, " ").trim().toLowerCase();
 }
 function badge(texto, cor){ const el = $("lastSavedBadge"); if (!el) return; el.textContent = texto; el.style.color = cor || "var(--success)"; }
+
+function sanitizarTituloCapitulo(titulo, fallback = "Capítulo") {
+  let limpo = String(titulo || "")
+    .replace(/\uFFFD/g, "í")
+    .replace(/\s+/g, " ")
+    .trim();
+  return limpo || fallback;
+}
 
 function contarEstatisticasProjeto(proj) {
   const caps = proj?.capitulos || {};
@@ -494,7 +496,6 @@ function contarEstatisticasProjeto(proj) {
   return { totalCaps: ids.length, comTexto, totalChars };
 }
 
-/* ---------- BASE64 SEGURO ---------- */
 function b64encode(str){
   const bytes = new TextEncoder().encode(str);
   let binary = ""; const chunkSz = 0x8000;
@@ -519,27 +520,25 @@ function b64decode(b64){
   return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 }
 
-/* ---------- BOTÃO GITHUB ---------- */
 function abrirGitHubDireto() {
   const repo = localStorage.getItem("gh_repo") || REPO_PADRAO;
   if (!repo || !repo.includes("/")) {
-    toast("? Repositório não configurado. Abra ? Config primeiro.", 4000);
+    toast("⚠️ Repositório não configurado. Abra ⚙️ Config primeiro.", 4000);
     return;
   }
   const url = `https://github.com/${repo}`;
   window.open(url, "_blank", "noopener,noreferrer");
-  toast(`? Abrindo ${url}`, 3000);
+  toast(`🐙 Abrindo ${url}`, 3000);
 }
 
-/* ---------- TOGGLE SIDEBAR ---------- */
 let larguraAnteriorDesktop = "";
 function toggleCapDesktop() {
   const sidebar = $("sidebarCapitulos");
   const btn = $("btnCapDesktop");
   if (!sidebar || !btn) return;
   const compactado = sidebar.classList.toggle("minimizada-desktop");
-  if (compactado) { larguraAnteriorDesktop = sidebar.style.width; sidebar.style.width = ""; btn.textContent = "?"; }
-  else { if (larguraAnteriorDesktop) sidebar.style.width = larguraAnteriorDesktop; btn.textContent = "?"; }
+  if (compactado) { larguraAnteriorDesktop = sidebar.style.width; sidebar.style.width = ""; btn.textContent = "▶️"; }
+  else { if (larguraAnteriorDesktop) sidebar.style.width = larguraAnteriorDesktop; btn.textContent = "◀️"; }
 }
 let alturaAnteriorMobile = "";
 function toggleCapMobile() {
@@ -550,7 +549,6 @@ function toggleCapMobile() {
   else if (alturaAnteriorMobile) sidebar.style.height = alturaAnteriorMobile;
 }
 
-/* ---------- NAVEGAÇÃO ENTRE ABAS ---------- */
 function mudarAba(aba) {
   if (abaAtual === "editor") {
     try { salvarCapituloAtualNaMemoria(); } catch(_){}
@@ -573,7 +571,6 @@ function mudarAba(aba) {
   }
 }
 
-/* ---------- MENU EXPORTAR ---------- */
 function toggleMenuExportar(e) {
   if (e) e.stopPropagation();
   $("menuExportarHistoria").classList.toggle("ativo");
@@ -583,51 +580,37 @@ document.addEventListener("click", (e) => {
   if (wrap && !wrap.contains(e.target)) $("menuExportarHistoria").classList.remove("ativo");
 });
 
-/* ---------- ORDENAÇÃO DE CAPÍTULOS ---------- */
-function sanitizarTituloCapitulo(titulo, fallback = "Capítulo") {
-  let limpo = String(titulo || "")
-    .replace(/\uFFFD/g, "í") // corrige "Captulo" -> "Capítulo" quando possível
-    .replace(/\s+/g, " ")
-    .trim();
-  return limpo || fallback;
-}
-
-function extrairNumeroCapitulo(cap, idFallback) {
+function extrairNumeroCapitulo(cap, idFallback){
   const titulo = sanitizarTituloCapitulo(cap?.titulo || "", "");
-  const mTitulo = titulo.match(/(?:cap[íi]tulo|cap|chapter|kapitel|kapter)\s*(?:n[º°o.]*\s*)?([0-9]+|[IVXLCDM]+)\b/i);
-  if (mTitulo) {
-    const raw = mTitulo[1].toUpperCase();
+  const m = titulo.match(/(?:cap[íi]tulo|cap|chapter|kapitel|kapter)\s*(?:n[º°o.]*\s*)?([0-9]+|[IVXLCDM]+)\b/i);
+  if (m){
+    const raw = m[1].toUpperCase();
     if (/^[0-9]+$/.test(raw)) return parseInt(raw, 10);
-    const romano = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+    const romano = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
     let total = 0;
-    for (let i = 0; i < raw.length; i++) {
+    for (let i = 0; i < raw.length; i++){
       const atual = romano[raw[i]] || 0;
-      const prox = romano[raw[i + 1]] || 0;
+      const prox = romano[raw[i+1]] || 0;
       total += atual < prox ? -atual : atual;
     }
     if (total > 0) return total;
   }
-
   const mId = String(idFallback || "").match(/(\d+)/);
   if (mId) return parseInt(mId[1], 10);
-
   return Number.MAX_SAFE_INTEGER;
 }
-
-function obterIdsCapitulosOrdenados() {
+function obterIdsCapitulosOrdenados(){
   const caps = projetoLivro.capitulos || {};
   return Object.keys(caps).sort((a, b) => {
     const na = extrairNumeroCapitulo(caps[a], a);
     const nb = extrairNumeroCapitulo(caps[b], b);
     if (na !== nb) return na - nb;
-
     const ta = sanitizarTituloCapitulo(caps[a]?.titulo || a, a);
     const tb = sanitizarTituloCapitulo(caps[b]?.titulo || b, b);
     return ta.localeCompare(tb, "pt-BR", { numeric: true, sensitivity: "base" });
   });
 }
 
-/* ---------- GERENCIAMENTO DE CAPÍTULOS & AVANÇO AO FORÇAR PARA BAIXO ---------- */
 function marcarProjetoAlterado() {
   projetoAtualizadoEm = agora();
   histPendente = true;
@@ -646,9 +629,10 @@ function renderizarListaCapitulos() {
     const carregado = capitulosCarregadosNaTela.includes(id);
     div.className = "item-card" + (id === capituloAtual ? " active" : "") + (carregado ? " loaded-badge" : "");
     div.dataset.capId = id;
+    const tituloLimpo = sanitizarTituloCapitulo(cap?.titulo, `Capítulo ${idx + 1}`);
     const textoLimpo = String(cap?.conteudo_xhtml || "").replace(/<[^>]+>/g, "").trim();
     const palavras = textoLimpo ? textoLimpo.split(/\s+/).length : 0;
-    div.innerHTML = `<div><strong>${esc(cap?.titulo || `Capítulo ${idx + 1}`)}</strong><span style="font-size:10px;color:var(--text-muted)">${palavras} pal.</span></div>`;
+    div.innerHTML = `<div><strong>${esc(tituloLimpo)}</strong><span style="font-size:10px;color:var(--text-muted)">${palavras} pal.</span></div>`;
     div.onclick = () => selecionarCapitulo(id);
     lista.appendChild(div);
   });
@@ -717,8 +701,8 @@ function avancarOuCriarProximoCapitulo(origem = "gesto") {
   const editor = $("editorContent");
   if (editor) editor.focus();
 
-  const tituloProx = projetoLivro.capitulos[proxId]?.titulo || proxId;
-  toast(criouNovo ? `?? Criado e aberto: ${tituloProx}` : `?? ${tituloProx}`);
+  const tituloProx = sanitizarTituloCapitulo(projetoLivro.capitulos[proxId]?.titulo, proxId);
+  toast(criouNovo ? `📖 Criado e aberto: ${tituloProx}` : `📖 ${tituloProx}`);
   return true;
 }
 
@@ -740,7 +724,7 @@ function irParaCapituloAnterior() {
   bloqueioAvancoPorGesto = agora() + 1000;
   bloqueioAutoScroll = agora() + 1000;
   carregarCapituloNaTela(antId);
-  toast(`? ${projetoLivro.capitulos[antId]?.titulo || antId}`);
+  toast(`⏮️ ${sanitizarTituloCapitulo(projetoLivro.capitulos[antId]?.titulo, antId)}`);
 }
 
 function estaNoFinalDaPaginaAtual() {
@@ -769,16 +753,8 @@ function cursorEstaNoUltimoElemento() {
 }
 
 function configurarEncadeamentoContinuo() {
-  const area = $("editorArea");
   const editor = $("editorContent");
-  if (!area || !editor) return;
-
-  area.addEventListener("wheel", (e) => {
-    if (abaAtual !== "editor") return;
-    if (e.deltaY > 0 && estaNoFinalDaPaginaAtual()) {
-      avancarOuCriarProximoCapitulo("wheel");
-    }
-  }, { passive: true });
+  if (!editor) return;
 
   editor.addEventListener("keydown", (e) => {
     if (abaAtual !== "editor") return;
@@ -852,17 +828,17 @@ function criarNovoCapitulo() {
   renderizarListaCapitulos();
   carregarCapituloNaTela(criado.id);
   $("editorContent").focus();
-  toast(`?? ${criado.titulo} criado!`);
+  toast(`📖 ${criado.titulo} criado!`);
 }
 
 function deletarCapituloAtual() {
   const ids = obterIdsCapitulosOrdenados();
   if (ids.length <= 1) {
-    toast("? Não é possível excluir o único capítulo.");
+    toast("⚠️ Não é possível excluir o único capítulo.");
     return;
   }
   const cap = projetoLivro.capitulos[capituloAtual];
-  if (!confirm(`?? Excluir "${cap?.titulo || capituloAtual}"?\n\nUm backup rápido será salvo antes da exclusão.`)) return;
+  if (!confirm(`🗑️ Excluir "${sanitizarTituloCapitulo(cap?.titulo, capituloAtual)}"?\n\nUm backup rápido será salvo antes da exclusão.`)) return;
   criarBackupRapido("antes_excluir_cap");
   delete projetoLivro.capitulos[capituloAtual];
   const restantes = obterIdsCapitulosOrdenados();
@@ -870,7 +846,7 @@ function deletarCapituloAtual() {
   marcarProjetoAlterado();
   renderizarListaCapitulos();
   carregarCapituloNaTela(capituloAtual);
-  toast("?? Capítulo excluído (backup salvo).");
+  toast("🗑️ Capítulo excluído (backup salvo).");
 }
 
 function formatar(cmd) {
@@ -901,7 +877,6 @@ function inserirParagrafoID() {
   aoDigitar();
 }
 
-/* ---------- BUSCA GLOBAL ---------- */
 function removerDestaquesDOM(container) {
   if (!container) return;
   container.querySelectorAll("mark.busca-highlight").forEach(m => {
@@ -998,7 +973,6 @@ function limparBuscaGlobal() {
   if ($("buscaGlobalCount")) $("buscaGlobalCount").textContent = "0/0";
 }
 
-/* ---------- ELENCO / PERSONAGENS ---------- */
 function renderizarListaPersonagens() {
   const lista = $("listaPersonagens");
   if (!lista) return;
@@ -1069,7 +1043,7 @@ function criarNovoPersonagem() {
   reconstruirIndices();
   marcarProjetoAlterado();
   renderizarListaPersonagens();
-  toast("? Personagem criado!");
+  toast("🎭 Personagem criado!");
 }
 
 function atualizarPersonagemAtual() {
@@ -1099,23 +1073,22 @@ function carregarImagemPersonagem(event) {
     p.imagemUrl = reader.result;
     atualizarAvatarPersonagem(p.imagemUrl);
     marcarProjetoAlterado();
-    toast("?? Imagem anexada ao personagem!");
+    toast("🖼️ Imagem anexada ao personagem!");
   };
   reader.readAsDataURL(file);
 }
 
 function deletarPersonagemAtual() {
   if (!characterSelecionadoId) return;
-  if (!confirm("?? Excluir este personagem?")) return;
+  if (!confirm("🗑️ Excluir este personagem?")) return;
   projetoLivro.personagens = (projetoLivro.personagens || []).filter(p => p.id !== characterSelecionadoId);
   characterSelecionadoId = null;
   reconstruirIndices();
   marcarProjetoAlterado();
   renderizarListaPersonagens();
-  toast("?? Personagem removido.");
+  toast("🗑️ Personagem removido.");
 }
 
-/* ---------- DICIONÁRIO ---------- */
 function atualizarStatusDic() {
   if ($("termCount")) $("termCount").textContent = String(dicionario.length);
   if ($("dicInfo")) $("dicInfo").textContent = `Total: ${dicionario.length} verbete(s)`;
@@ -1172,7 +1145,7 @@ function criarNovoTermo(palavraInicial = "") {
   reconstruirIndices();
   gravarCacheDicionario();
   renderizarListaTermos();
-  toast("? Novo termo criado!");
+  toast("📖 Novo termo criado!");
 }
 
 function atualizarTermoAtual() {
@@ -1189,7 +1162,7 @@ function atualizarTermoAtual() {
 
 function deletarTermoAtual() {
   if (!termoSelecionadoId) return;
-  if (!confirm("?? Excluir este termo do dicionário?")) return;
+  if (!confirm("🗑️ Excluir este termo do dicionário?")) return;
   dicionario = dicionario.filter(t => t.id !== termoSelecionadoId);
   termoSelecionadoId = null;
   dicAtualizadoEm = agora();
@@ -1197,10 +1170,9 @@ function deletarTermoAtual() {
   reconstruirIndices();
   gravarCacheDicionario();
   renderizarListaTermos();
-  toast("?? Termo excluído.");
+  toast("🗑️ Termo excluído.");
 }
 
-/* ---------- POPUP AÇÕES ---------- */
 function popupAdicionar() {
   const palavra = popupAlvo.palavra || "";
   fecharPopup();
@@ -1221,7 +1193,6 @@ function popupEditar() {
   }
 }
 
-/* ---------- EXPORTAÇÃO INCONDICIONAL (INCLUINDO .JSON) ---------- */
 function coletarCapitulosParaExportacao() {
   try { salvarCapituloAtualNaMemoria(); } catch(e){ console.warn("save mem falhou:", e); }
   try { atualizarTituloCapituloDinamico(); } catch(e){ console.warn("titulo falhou:", e); }
@@ -1319,15 +1290,15 @@ async function exportarHistoriaCompleta(formato) {
       atualizadoEm: agora()
     };
     baixarBlobArquivo(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), `${nomeBase}_${agora()}.json`);
-    toast(`?? Backup .JSON salvo (${Object.keys(payload.capitulos).length} capítulos)!`);
+    toast(`🗂️ Backup .JSON salvo (${Object.keys(payload.capitulos).length} capítulos)!`);
     return;
   }
 
   let capitulos = [];
   try { capitulos = coletarCapitulosParaExportacao(); }
-  catch(e){ toast("? Falha ao coletar capítulos: " + e.message, 4000); return; }
+  catch(e){ toast("❌ Falha ao coletar capítulos: " + e.message, 4000); return; }
 
-  if (!capitulos.length) { toast("? Nenhum capítulo encontrado para exportar."); return; }
+  if (!capitulos.length) { toast("⚠️ Nenhum capítulo encontrado para exportar."); return; }
 
   if (formato === "txt") {
     try {
@@ -1339,8 +1310,8 @@ async function exportarHistoriaCompleta(formato) {
       });
       const conteudoTxt = blocosTxt.join("\n\n========================================\n\n");
       baixarBlobArquivo(new Blob([conteudoTxt], { type: "text/plain;charset=utf-8" }), `${nomeBase}.txt`);
-      toast(`? Exportado .TXT (${capitulos.length} capítulos)`);
-    } catch(e) { toast("? Erro TXT: " + e.message, 5000); }
+      toast(`✅ Exportado .TXT (${capitulos.length} capítulos)`);
+    } catch(e) { toast("❌ Erro TXT: " + e.message, 5000); }
     return;
   }
 
@@ -1367,19 +1338,19 @@ async function exportarHistoriaCompleta(formato) {
 ${secoesHtml}
 </body></html>`;
       baixarBlobArquivo(new Blob([htmlCompleto], { type: "text/html;charset=utf-8" }), `${nomeBase}.html`);
-      toast(`? Exportado .HTML (${capitulos.length} capítulos)`);
-    } catch(e) { toast("? Erro HTML: " + e.message, 5000); }
+      toast(`✅ Exportado .HTML (${capitulos.length} capítulos)`);
+    } catch(e) { toast("❌ Erro HTML: " + e.message, 5000); }
     return;
   }
 
   if (formato === "docx") {
     try {
-      toast("? Gerando .DOCX...");
+      toast("⏳ Gerando .DOCX...");
       const docxBlob = gerarDocxBlobNativo(nomeBase, capitulos);
       baixarBlobArquivo(docxBlob, `${nomeBase}.docx`);
-      toast(`? Exportado .DOCX (${capitulos.length} capítulos)`);
+      toast(`✅ Exportado .DOCX (${capitulos.length} capítulos)`);
     } catch(e) {
-      toast("? DOCX falhou. Tentando HTML como fallback...", 4000);
+      toast("❌ DOCX falhou. Tentando HTML como fallback...", 4000);
       await exportarHistoriaCompleta("html");
     }
     return;
@@ -1387,12 +1358,12 @@ ${secoesHtml}
 
   if (formato === "pdf") {
     if (!window.html2pdf) {
-      toast("? PDF indisponível. Exportando .TXT como fallback...", 4000);
+      toast("⚠️ PDF indisponível. Exportando .TXT como fallback...", 4000);
       await exportarHistoriaCompleta("txt");
       return;
     }
     try {
-      toast("? Gerando .PDF...", 4000);
+      toast("⏳ Gerando .PDF...", 4000);
       const containerPdf = document.createElement("div");
       containerPdf.style.cssText = "position:absolute;left:-9999px;top:0;width:800px;background:#fff;color:#111827;font-family:'Comfortaa',sans-serif;padding:24px;line-height:1.65;font-size:13px;";
       capitulos.forEach((cap, idx) => {
@@ -1422,17 +1393,16 @@ ${secoesHtml}
           html2canvas:{scale:2,useCORS:true,logging:false},
           jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}
         }).from(containerPdf).save();
-        toast(`? Exportado .PDF (${capitulos.length} capítulos)`);
+        toast(`✅ Exportado .PDF (${capitulos.length} capítulos)`);
       } finally { containerPdf.remove(); }
     } catch(e) {
-      toast("? PDF falhou. Exportando .TXT de emergência...", 4000);
+      toast("❌ PDF falhou. Exportando .TXT de emergência...", 4000);
       await exportarHistoriaCompleta("txt");
     }
     return;
   }
 }
 
-/* ---------- IMPORTAÇÃO (INCLUINDO .JSON DO GRAPHZO) ---------- */
 function extrairTextoDeHtmlImportado(htmlBruto) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(htmlBruto, "text/html");
@@ -1527,7 +1497,7 @@ async function importarHistoriaArquivo(event) {
   const nomeArquivo = file.name || "historia";
   const ext = nomeArquivo.split(".").pop().toLowerCase();
   const nomeSemExt = nomeArquivo.replace(/\.[^.]+$/, "");
-  toast(`? Lendo "${nomeArquivo}"...`, 4000);
+  toast(`⏳ Lendo "${nomeArquivo}"...`, 4000);
   try {
     if (ext === "json") {
       const obj = JSON.parse(await file.text());
@@ -1536,7 +1506,7 @@ async function importarHistoriaArquivo(event) {
         throw new Error("Arquivo .JSON sem capítulos válidos.");
       }
       const total = Object.keys(dados.capitulos).length;
-      if (!confirm(`?? Restaurar backup JSON "${nomeArquivo}" com ${total} capítulos?\n\nUm backup rápido da versão atual será salvo antes.`)) return;
+      if (!confirm(`🗂️ Restaurar backup JSON "${nomeArquivo}" com ${total} capítulos?\n\nUm backup rápido da versão atual será salvo antes.`)) return;
       await criarBackupRapido("antes_importar_json");
       projetoLivro = dados;
       if (!projetoLivro.personagens) projetoLivro.personagens = [];
@@ -1547,7 +1517,7 @@ async function importarHistoriaArquivo(event) {
       renderizarListaCapitulos();
       carregarCapituloNaTela(capituloAtual);
       await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
-      toast(`? Backup JSON restaurado (${total} capítulos)!`);
+      toast(`✅ Backup JSON restaurado (${total} capítulos)!`);
       return;
     }
 
@@ -1565,11 +1535,11 @@ async function importarHistoriaArquivo(event) {
 
     const capitulosImportados = dividirTextoEmCapitulosMultilingue(textoExtraido, nomeSemExt);
     const idsImportados = Object.keys(capitulosImportados);
-    if (idsImportados.length === 0) { toast("? Nenhum texto válido encontrado."); return; }
+    if (idsImportados.length === 0) { toast("⚠️ Nenhum texto válido encontrado."); return; }
 
     await criarBackupRapido("antes_importar");
     const substituir = confirm(
-      `?? ${idsImportados.length} capítulo(s) em "${nomeArquivo}".\n\n` +
+      `📖 ${idsImportados.length} capítulo(s) em "${nomeArquivo}".\n\n` +
       `• OK = SUBSTITUIR a história atual.\n` +
       `• CANCELAR = ADICIONAR aos capítulos existentes.`
     );
@@ -1585,21 +1555,20 @@ async function importarHistoriaArquivo(event) {
     renderizarListaCapitulos();
     carregarCapituloNaTela(capituloAtual);
     await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
-    toast(`? ${idsImportados.length} capítulo(s) importado(s)!`);
+    toast(`✅ ${idsImportados.length} capítulo(s) importado(s)!`);
 
     if (localStorage.getItem("gh_token")) {
       const enviarAgora = confirm(
-        `? Salvar esta história importada (${idsImportados.length} capítulos) no GitHub agora?`
+        `☁️ Salvar esta história importada (${idsImportados.length} capítulos) no GitHub agora?`
       );
       if (enviarAgora) await salvarNoGitHub();
     }
   } catch (err) {
     console.error(err);
-    toast("? Erro ao importar: " + err.message, 4500);
+    toast("❌ Erro ao importar: " + err.message, 4500);
   }
 }
 
-/* ---------- INDEXEDDB & BACKUP RÁPIDO ROTATIVO ---------- */
 let dbPromise = null;
 function abrirDB(){
   if (dbPromise) return dbPromise;
@@ -1646,7 +1615,6 @@ async function dbDelete(chave){
   }catch(_){}
 }
 
-/* Backup rápido em 3 camadas: IndexedDB rotativo + localStorage espelho + OPFS */
 async function criarBackupRapido(motivo = "auto") {
   try {
     const stats = contarEstatisticasProjeto(projetoLivro);
@@ -1701,14 +1669,13 @@ async function criarBackupRapidoManual() {
   try { salvarCapituloAtualNaMemoria(); } catch(_){}
   const ok = await criarBackupRapido("manual");
   if (ok) {
-    toast("? Backup rápido criado com sucesso!");
+    toast("✅ Backup rápido criado com sucesso!");
     if ($("modalRecuperacao").classList.contains("ativo")) await listarBackupsLocais();
   } else {
-    toast("? Nada com texto para fazer backup.");
+    toast("⚠️ Nada com texto para fazer backup.");
   }
 }
 
-/* ---------- OPFS / PASTA DICIONÁRIO ---------- */
 function parsearConteudoTxtParaTermos(conteudo) {
   const linhas = conteudo.split(/\r?\n/);
   const vistos = new Set(); const brutos = []; let idSeq = 0;
@@ -1815,7 +1782,7 @@ async function lerDicionarioDeDirectoryHandle(dirHandle) {
   } catch (_) {}
   for await (const entry of dirHandle.values()) {
     if (entry.kind === "file" && entry.name.toLowerCase().endsWith(".txt")) {
-      toast(`? Convertendo "${entry.name}"...`, 4000);
+      toast(`⏳ Convertendo "${entry.name}"...`, 4000);
       const conteudo = await (await entry.getFile()).text();
       const convertidos = parsearConteudoTxtParaTermos(conteudo);
       if (convertidos.length > 0) {
@@ -1829,7 +1796,7 @@ async function lerDicionarioDeDirectoryHandle(dirHandle) {
 
 async function selecionarPastaDicionario(interativo = true) {
   if (!("showDirectoryPicker" in window)) {
-    toast("? Navegador sem suporte. Use 'Carregar .txt'.");
+    toast("⚠️ Navegador sem suporte. Use 'Carregar .txt'.");
     mudarAba("dicionario"); return;
   }
   try {
@@ -1837,33 +1804,33 @@ async function selecionarPastaDicionario(interativo = true) {
     pastaDicionarioHandle = dirHandle;
     await dbSet("pasta_dicionario_handle", dirHandle);
     $("bannerPastaDic").style.display = "none";
-    toast("?? Verificando pasta...");
+    toast("📂 Verificando pasta...");
     const encontrados = await lerDicionarioDeDirectoryHandle(dirHandle);
     if (encontrados && encontrados.length > 0) {
       dicionario = encontrados; dicAtualizadoEm = agora();
       await salvarDicionarioNaPastaInterna();
       reconstruirIndices(); renderizarListaTermos(); atualizarStatusDic();
-      toast(`? ${dicionario.length} verbetes carregados!`);
+      toast(`✅ ${dicionario.length} verbetes carregados!`);
     } else if (dicionario.length > 0) {
       await salvarDicionarioNaPastaInterna();
-      toast(`? Dicionário atual salvo na pasta "${dirHandle.name}"!`);
+      toast(`✅ Dicionário atual salvo na pasta "${dirHandle.name}"!`);
     } else if (interativo) {
-      toast(`?? Pasta "${dirHandle.name}" vinculada!`);
+      toast(`📂 Pasta "${dirHandle.name}" vinculada!`);
       mudarAba("dicionario");
     }
     atualizarTextoStatusPasta();
   } catch (e) {
-    if (e.name !== "AbortError") { console.error(e); toast("? " + e.message); }
+    if (e.name !== "AbortError") { console.error(e); toast("❌ " + e.message); }
   }
 }
 
 function atualizarTextoStatusPasta() {
   const el = $("statusPastaDic"); if (!el) return;
   if (pastaDicionarioHandle) {
-    el.textContent = `?? Pasta: "${pastaDicionarioHandle.name}" + Interna (${dicionario.length} verbetes)`;
+    el.textContent = `📁 Pasta: "${pastaDicionarioHandle.name}" + Interna (${dicionario.length} verbetes)`;
     el.style.color = "var(--success)";
   } else {
-    el.textContent = `?? Pasta interna ativa (${dicionario.length} verbetes).`;
+    el.textContent = `📁 Pasta interna ativa (${dicionario.length} verbetes).`;
     el.style.color = "var(--accent-cyan)";
   }
 }
@@ -1874,11 +1841,10 @@ const gravarCacheProjeto = debounce(async ()=>{
     ultimoSnapshotAutomaticoTs = agora();
     await criarBackupRapido("auto_edicao");
   }
-  badge(`?? local+bk ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
+  badge(`💽 local+bk ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
 }, 600);
 const gravarCacheDicionario = debounce(async ()=>{ await salvarDicionarioNaPastaInterna(); }, 900);
 
-/* ---------- ÍNDICES ---------- */
 function reconstruirIndices(){
   indicePersonagens.clear(); indiceDicionario.clear();
   (projetoLivro.personagens || []).forEach(p=>{ const k = normalizarChave(p.nome); if (k) indicePersonagens.set(k, p); });
@@ -1886,7 +1852,6 @@ function reconstruirIndices(){
   $("statusText").textContent = `INDEXADOS: ${indicePersonagens.size} PERS. / ${indiceDicionario.size} TERMOS${dicPendente ? " • DIC. PENDENTE" : ""}`;
 }
 
-/* ---------- TÍTULO E CONTADOR ---------- */
 function extrairTitulo(texto){
   const linhas = String(texto).split("\n");
   const alvo = linhas.slice(0, 8);
@@ -1919,7 +1884,7 @@ function atualizarTituloCapituloDinamico(){
       if (cap.titulo !== novo) {
         cap.titulo = novo;
         const divHeader = $("editorContent").querySelector(`.cap-divider[data-cap-id="${capId}"] .cap-div-title`);
-        if (divHeader) divHeader.textContent = `?? ${novo}`;
+        if (divHeader) divHeader.textContent = `📖 ${novo}`;
         mudou = true;
       }
     }
@@ -1935,7 +1900,6 @@ function atualizarContador(){
 const atualizarTituloDeb = debounce(atualizarTituloCapituloDinamico, 250);
 const atualizarContadorDeb = debounce(atualizarContador, 300);
 
-/* ---------- DRAG DO POPUP ---------- */
 let isDragging = false; let dragOffsetX = 0; let dragOffsetY = 0;
 const popupEl = $("popupDeteccao");
 const popupHeader = $("popupHeader");
@@ -1969,7 +1933,7 @@ document.addEventListener("touchend", pararArrasto);
 function abrirModalAtalhos(){ $("modalAtalhos").classList.add("ativo"); }
 function fecharModalAtalhos(){ $("modalAtalhos").classList.remove("ativo"); }
 function fecharModalRecuperacao(){ $("modalRecuperacao").classList.remove("ativo"); }
-function dispararEasterEgg(){ toast("? PROTOCOLO SECRETO!"); bufferEasterEgg = ""; setTimeout(abrirModalAtalhos, 400); }
+function dispararEasterEgg(){ toast("✦ PROTOCOLO SECRETO!"); bufferEasterEgg = ""; setTimeout(abrirModalAtalhos, 400); }
 
 function limparComandoTexto(node, range, sel, tamanhoComando) {
   const textoOriginal = node.textContent;
@@ -1990,9 +1954,9 @@ function detectarEasterEggsTexto() {
   if (node.nodeType === Node.TEXT_NODE) {
     const textoAntes = node.textContent.substring(0, range.startOffset).replace(/\u00A0/g, " ").toLowerCase();
     const cmdProximo = SEGREDO_PROXIMO_LISTA.find(s => textoAntes.endsWith(s));
-    if (cmdProximo) { limparComandoTexto(node, range, sel, cmdProximo.length); toast("?? Novo capítulo + save..."); criarNovoCapitulo(); salvarNoGitHub(); return; }
+    if (cmdProximo) { limparComandoTexto(node, range, sel, cmdProximo.length); toast("📖 Novo capítulo + save..."); criarNovoCapitulo(); salvarNoGitHub(); return; }
     const cmdSalvar = SEGREDO_SALVAR_LISTA.find(s => textoAntes.endsWith(s));
-    if (cmdSalvar) { limparComandoTexto(node, range, sel, cmdSalvar.length); toast("? Salvamento secreto!"); salvarNoGitHub(); return; }
+    if (cmdSalvar) { limparComandoTexto(node, range, sel, cmdSalvar.length); toast("☁️ Salvamento secreto!"); salvarNoGitHub(); return; }
   }
 }
 
@@ -2009,7 +1973,7 @@ function detectarEasterEgg(){
 }
 
 function abrirModalImagem(src){
-  if (!src){ toast("? Sem imagem"); return; }
+  if (!src){ toast("⚠️ Sem imagem"); return; }
   $("modalImagemImg").src = src;
   $("modalImagem").classList.add("ativo");
 }
@@ -2124,10 +2088,9 @@ function aplicarFonteConfortaa() {
   });
 
   aoDigitar();
-  toast("? Formatação Comfortaa aplicada!");
+  toast("✅ Formatação Comfortaa aplicada!");
 }
 
-/* ---------- TECLADO ---------- */
 document.addEventListener("keydown", (e)=>{
   if (e.key === "Escape"){
     if ($("modalImagem").classList.contains("ativo")){ fecharModalImagem(); e.preventDefault(); return; }
@@ -2172,9 +2135,6 @@ document.addEventListener("keydown", (e)=>{
   if (ctrl && !shift && (key === "b" || key === "i" || key === "u")){ if (abaAtual === "editor") $("editorContent").focus(); return; }
 });
 
-/* ============================================================
-   INICIALIZAÇÃO — ABRE LOCAL + BACKUP AUTOMÁTICO AO SAIR
-   ============================================================ */
 window.addEventListener("beforeunload", () => {
   try { salvarCapituloAtualNaMemoria(); } catch(_){}
   try {
@@ -2233,7 +2193,7 @@ window.addEventListener("DOMContentLoaded", async ()=>{
 
   if (veioDoCache) {
     const totalCaps = Object.keys(projetoLivro.capitulos).length;
-    badge(`?? Cache local (${totalCaps} cap.)`, "var(--accent-cyan)");
+    badge(`💽 Cache local (${totalCaps} cap.)`, "var(--accent-cyan)");
     setTimeout(async ()=>{
       if (localStorage.getItem("gh_token")) {
         try { await listarCommitsGitHub(true); } catch(_) {}
@@ -2244,7 +2204,6 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   }
 });
 
-/* ---------- DIGITAÇÃO MOBILE-SAFE ---------- */
 function aoDigitar(){
   ultimaDigitacao = agora();
   try { salvarCapituloAtualNaMemoria(); } catch(e){ console.warn("save cap:", e); }
@@ -2255,7 +2214,6 @@ function aoDigitar(){
   try { detectarEasterEggsTexto(); } catch(e){ console.warn("easterTxt:", e); }
 }
 
-/* ---------- SALVAR CAPÍTULO — NUNCA APAGA ---------- */
 function salvarCapituloAtualNaMemoria() {
   const editor = $("editorContent");
   if (!editor) return;
@@ -2292,7 +2250,6 @@ function salvarCapituloAtualNaMemoria() {
   marcarProjetoAlterado();
 }
 
-/* ---------- POPUP AUTO ---------- */
 function detectarPopupAuto(){
   if (!$("togglePopupAuto").checked || abaAtual !== "editor") return;
   const sel = window.getSelection();
@@ -2347,7 +2304,7 @@ function exibirEncontrado({ tipo, obj }){
   const imgEl = $("popupImagem");
   imgEl.style.display = "none"; imgEl.src = "";
   if (tipo === "PERSONAGEM"){
-    badgeEl.textContent = "? PERSONAGEM";
+    badgeEl.textContent = "🎭 PERSONAGEM";
     badgeEl.className = "badge-tipo badge-personagem";
     $("popupPalavra").textContent = obj.nome || "";
     $("popupSub").textContent = `Papel: ${obj.papel || "Principal"}`;
@@ -2358,7 +2315,7 @@ function exibirEncontrado({ tipo, obj }){
     $("btnPopupEditarHeader").style.display = "inline-flex";
     if (obj.imagemUrl){ imgEl.src = obj.imagemUrl; imgEl.style.display = "block"; }
   } else {
-    badgeEl.textContent = "? DICIONÁRIO";
+    badgeEl.textContent = "📖 DICIONÁRIO";
     badgeEl.className = "badge-tipo badge-dicionario";
     $("popupPalavra").textContent = obj.termo || "";
     $("popupSub").textContent = `Categoria: ${obj.categoria || "Geral"}`;
@@ -2374,7 +2331,7 @@ function exibirEncontrado({ tipo, obj }){
 function exibirNaoEncontrado(palavra){
   const badgeEl = $("popupBadge");
   $("popupImagem").style.display = "none"; $("popupImagem").src = "";
-  badgeEl.textContent = "? NÃO REGISTRADO";
+  badgeEl.textContent = "✦ NÃO REGISTRADO";
   badgeEl.className = "badge-tipo badge-novo";
   $("popupPalavra").textContent = palavra;
   $("popupSub").textContent = "Sem entrada no dicionário nem no elenco";
@@ -2394,14 +2351,11 @@ function fecharPopup(){
   $("btnPopupEditarHeader").style.display = "none";
 }
 
-/* ============================================================
-   GITHUB API — LEITURA VIA BLOBS API (SEM LIMITE DE 1MB!)
-   ============================================================ */
 function configurarGitHub() {
   const repoAtual = localStorage.getItem("gh_repo") || REPO_PADRAO;
   const temToken = !!localStorage.getItem("gh_token");
   const repo = prompt(
-    `? CONFIGURAÇÃO DO GITHUB\n\n` +
+    `⚙️ CONFIGURAÇÃO DO GITHUB\n\n` +
     `Repositório (usuário/repo):\n` +
     `Token ${temToken ? "JÁ CONFIGURADO (deixe em branco para manter)" : "NÃO configurado"}`,
     repoAtual
@@ -2414,13 +2368,13 @@ function configurarGitHub() {
       : "Cole seu Personal Access Token do GitHub (escopo repo):"
   );
   if (token && token.trim()) localStorage.setItem("gh_token", token.trim());
-  toast("? Configuração salva!");
+  toast("✅ Configuração salva!");
 }
 
 async function apiGitHub(caminho, opcoes = {}) {
   const token = localStorage.getItem("gh_token");
   const repo = localStorage.getItem("gh_repo") || REPO_PADRAO;
-  if (!token) throw new Error("Token do GitHub não configurado. Clique em ? Config.");
+  if (!token) throw new Error("Token do GitHub não configurado. Clique em ⚙️ Config.");
   const url = `https://api.github.com/repos/${repo}/${caminho}`;
   return fetch(url, {
     ...opcoes,
@@ -2451,28 +2405,27 @@ async function lerArquivoGitHubCompleto(caminhoArquivo, ref = "main") {
   return { texto: b64decode(blobData.content), sha: meta.sha, size: blobData.size || meta.size };
 }
 
-/* ---------- LISTAR COMMITS ---------- */
 async function listarCommitsGitHub(silencioso = false) {
   const sel = $("selectCommits");
   if (!sel) return;
   try {
     if (!localStorage.getItem("gh_token")) {
-      if (!silencioso) toast("? Configure o GitHub primeiro (? Config).", 4000);
+      if (!silencioso) toast("⚠️ Configure o GitHub primeiro (⚙️ Config).", 4000);
       return;
     }
-    if (!silencioso) toast("? Buscando versões no GitHub...");
-    sel.innerHTML = '<option value="">? Carregando...</option>';
+    if (!silencioso) toast("⏳ Buscando versões no GitHub...");
+    sel.innerHTML = '<option value="">⏳ Carregando...</option>';
 
     const resp = await apiGitHub(`commits?path=${ARQ_HISTORIA}&per_page=40`);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const commits = await resp.json();
     if (!Array.isArray(commits) || commits.length === 0) {
-      sel.innerHTML = '<option value="">? Nenhuma versão</option>';
-      if (!silencioso) toast("? Nenhum commit encontrado para " + ARQ_HISTORIA, 4000);
+      sel.innerHTML = '<option value="">⚠️ Nenhuma versão</option>';
+      if (!silencioso) toast("⚠️ Nenhum commit encontrado para " + ARQ_HISTORIA, 4000);
       return;
     }
 
-    sel.innerHTML = '<option value="">-- Escolha versão --</option>';
+    sel.innerHTML = '<option value="">🕒 -- Versões --</option>';
     commits.forEach(c => {
       const data = new Date(c.commit.author.date).toLocaleString("pt-BR", {
         day:"2-digit", month:"2-digit", year:"2-digit",
@@ -2481,31 +2434,30 @@ async function listarCommitsGitHub(silencioso = false) {
       const msg = (c.commit.message || "").split("\n")[0].slice(0, 42);
       const opt = document.createElement("option");
       opt.value = c.sha;
-      opt.textContent = `?? ${data} • ${msg}`;
+      opt.textContent = `🕒 ${data} • ${msg}`;
       opt.title = `SHA: ${c.sha}\n${c.commit.message || ""}`;
       sel.appendChild(opt);
     });
-    if (!silencioso) toast(`? ${commits.length} versões carregadas!`);
+    if (!silencioso) toast(`✅ ${commits.length} versões carregadas!`);
   } catch(e) {
     console.error("[commits]", e);
-    sel.innerHTML = '<option value="">? Erro ao carregar</option>';
-    if (!silencioso) toast("? Erro ao listar versões: " + e.message, 5000);
+    sel.innerHTML = '<option value="">❌ Erro ao carregar</option>';
+    if (!silencioso) toast("❌ Erro ao listar versões: " + e.message, 5000);
   }
 }
 
-/* ---------- CARREGAR VERSÃO SELECIONADA (VIA BLOBS API) ---------- */
 async function carregarVersaoSelecionada(shaExplicito = null) {
   const sel = $("selectCommits");
   const sha = (shaExplicito || sel?.value || "").trim();
   if (!sha) return;
 
   if (!confirm(
-    `?? Restaurar commit ${sha.slice(0,7)} na tela?\n\n` +
+    `🧬 Restaurar commit ${sha.slice(0,7)} na tela?\n\n` +
     `Um backup rápido automático da história atual será salvo ANTES.`
   )) { if (sel) sel.value = ""; return; }
 
   try {
-    toast(`? Baixando commit ${sha.slice(0,7)} via API...`, 20000);
+    toast(`⏳ Baixando commit ${sha.slice(0,7)} via API...`, 20000);
     await criarBackupRapido("pre_restore_" + sha.slice(0,7));
 
     const arq = await lerArquivoGitHubCompleto(ARQ_HISTORIA, sha);
@@ -2534,33 +2486,32 @@ async function carregarVersaoSelecionada(shaExplicito = null) {
     fecharModalRecuperacao();
 
     if (sel) sel.value = "";
-    toast(`? RESTAURADO! ${stats.comTexto} capítulos com texto (${sha.slice(0,7)}).`, 6000);
-    badge(`? Restaurado ${sha.slice(0,7)} (${stats.comTexto} cap.)`, "var(--success)");
+    toast(`✅ RESTAURADO! ${stats.comTexto} capítulos com texto (${sha.slice(0,7)}).`, 6000);
+    badge(`✅ Restaurado ${sha.slice(0,7)} (${stats.comTexto} cap.)`, "var(--success)");
   } catch(e) {
     console.error("[restore]", e);
-    toast("? " + e.message, 8000);
+    toast("❌ " + e.message, 8000);
     if (sel) sel.value = "";
   }
 }
 
 async function baixarCommitArquivo(sha) {
   try {
-    toast(`? Preparando download de ${sha.slice(0,7)}...`);
+    toast(`⏳ Preparando download de ${sha.slice(0,7)}...`);
     const arq = await lerArquivoGitHubCompleto(ARQ_HISTORIA, sha);
     if (!arq?.texto) throw new Error("Commit vazio.");
     baixarBlobArquivo(new Blob([arq.texto], { type: "application/json;charset=utf-8" }), `historia_${sha.slice(0,7)}.json`);
-    toast(`? JSON de ${sha.slice(0,7)} baixado!`);
-  } catch(e) { toast("? " + e.message, 5000); }
+    toast(`✅ JSON de ${sha.slice(0,7)} baixado!`);
+  } catch(e) { toast("❌ " + e.message, 5000); }
 }
 
-/* ---------- DIAGNÓSTICO VISUAL DE COMMITS (COM BLOBS API) ---------- */
 async function diagnosticarTodosCommits() {
   const token = localStorage.getItem("gh_token");
-  if (!token) { toast("? Configure o GitHub primeiro (? Config)."); return; }
+  if (!token) { toast("⚠️ Configure o GitHub primeiro (⚙️ Config)."); return; }
 
-  $("modalRecTitulo").textContent = "?? DIAGNÓSTICO DE COMMITS (GITHUB)";
+  $("modalRecTitulo").textContent = "🔎 DIAGNÓSTICO DE COMMITS (GITHUB)";
   $("modalRecSubtitulo").textContent = "Varrendo commits via Git Blobs API (suporta arquivos > 1 MB)...";
-  $("modalRecLista").innerHTML = `<div style="padding:16px;text-align:center;color:var(--warn)">? Analisando histórico de commits...</div>`;
+  $("modalRecLista").innerHTML = `<div style="padding:16px;text-align:center;color:var(--warn)">⏳ Analisando histórico de commits...</div>`;
   $("modalRecuperacao").classList.add("ativo");
 
   try {
@@ -2593,8 +2544,8 @@ async function diagnosticarTodosCommits() {
     $("modalRecLista").innerHTML = resultados.map(r => {
       const ok = r.stats.comTexto > 0;
       const detalhe = ok
-        ? `? ${r.stats.comTexto}/${r.stats.totalCaps} caps com texto • ${r.stats.totalChars.toLocaleString("pt-BR")} caracteres`
-        : `? Vazio / sem capítulos (${r.erro || `size=${r.size}`})`;
+        ? `✅ ${r.stats.comTexto}/${r.stats.totalCaps} caps com texto • ${r.stats.totalChars.toLocaleString("pt-BR")} caracteres`
+        : `❌ Vazio / sem capítulos (${r.erro || `size=${r.size}`})`;
       return `
         <div class="rec-card ${ok ? "ok" : "vazio"}">
           <div style="flex:1;min-width:220px">
@@ -2603,14 +2554,14 @@ async function diagnosticarTodosCommits() {
             <div class="rec-meta" style="color:${ok ? "var(--success)" : "var(--danger)"}">${esc(detalhe)}</div>
           </div>
           <div class="rec-acoes">
-            ${ok ? `<button type="button" class="btn-save" onclick="carregarVersaoSelecionada('${r.sha}')">?? Abrir no Editor</button>` : ""}
-            ${ok ? `<button type="button" onclick="baixarCommitArquivo('${r.sha}')">?? .JSON</button>` : ""}
+            ${ok ? `<button type="button" class="btn-save" onclick="carregarVersaoSelecionada('${r.sha}')">📖 Abrir no Editor</button>` : ""}
+            ${ok ? `<button type="button" onclick="baixarCommitArquivo('${r.sha}')">📥 .JSON</button>` : ""}
           </div>
         </div>
       `;
     }).join("") || "<p>Nenhum commit encontrado.</p>";
   } catch(e) {
-    $("modalRecLista").innerHTML = `<div style="color:var(--danger);padding:12px">? Falha: ${esc(e.message)}</div>`;
+    $("modalRecLista").innerHTML = `<div style="color:var(--danger);padding:12px">❌ Falha: ${esc(e.message)}</div>`;
   }
 }
 
@@ -2620,11 +2571,10 @@ async function restaurarPorSHA() {
   await carregarVersaoSelecionada(sha.trim());
 }
 
-/* ---------- CENTRAL VISUAL DE BACKUPS LOCAIS ---------- */
 async function listarBackupsLocais() {
-  $("modalRecTitulo").textContent = "?? BACKUPS LOCAIS RÁPIDOS";
+  $("modalRecTitulo").textContent = "💽 BACKUPS LOCAIS RÁPIDOS";
   $("modalRecSubtitulo").textContent = "Snapshots salvos automaticamente no navegador (IndexedDB, localStorage e OPFS)";
-  $("modalRecLista").innerHTML = `<div style="padding:16px;text-align:center;color:var(--accent-cyan)">? Lendo backups locais...</div>`;
+  $("modalRecLista").innerHTML = `<div style="padding:16px;text-align:center;color:var(--accent-cyan)">⏳ Lendo backups locais...</div>`;
   $("modalRecuperacao").classList.add("ativo");
 
   const itens = [];
@@ -2645,7 +2595,7 @@ async function listarBackupsLocais() {
         itens.push({
           fonte: "idb",
           chave: ks,
-          rotulo: ks === "projeto" ? "?? Sessão Atual (IndexedDB)" : `?? ${ks}`,
+          rotulo: ks === "projeto" ? "💽 Sessão Atual (IndexedDB)" : `🗂️ ${ks}`,
           data: ts > 1e11 ? new Date(ts).toLocaleString("pt-BR") : "Recente",
           ts: ts || 0,
           stats,
@@ -2664,7 +2614,7 @@ async function listarBackupsLocais() {
         itens.push({
           fonte: "ls",
           chave: "graphzo_espelho_rapido",
-          rotulo: "? Espelho de Emergência (localStorage)",
+          rotulo: "⚡ Espelho de Emergência (localStorage)",
           data: parsed?.atualizadoEm ? new Date(parsed.atualizadoEm).toLocaleString("pt-BR") : "Último fechamento",
           ts: parsed?.atualizadoEm || 0,
           stats: contarEstatisticasProjeto(dados),
@@ -2678,7 +2628,7 @@ async function listarBackupsLocais() {
   window._cacheBackupsVisuais = itens;
 
   if (!itens.length) {
-    $("modalRecLista").innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-muted)">Nenhum backup local encontrado ainda. Clique em "+ Criar Backup Agora".</div>`;
+    $("modalRecLista").innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-muted)">Nenhum backup local encontrado ainda. Clique em "➕ Criar Backup Agora".</div>`;
     return;
   }
 
@@ -2689,8 +2639,8 @@ async function listarBackupsLocais() {
         <div class="rec-meta">${esc(it.data)} • ${it.stats.comTexto}/${it.stats.totalCaps} caps com texto • ${it.stats.totalChars.toLocaleString("pt-BR")} chars</div>
       </div>
       <div class="rec-acoes">
-        <button type="button" class="btn-save" onclick="restaurarBackupVisual(${idx})">?? Restaurar</button>
-        <button type="button" onclick="baixarBackupVisual(${idx})">?? .JSON</button>
+        <button type="button" class="btn-save" onclick="restaurarBackupVisual(${idx})">📖 Restaurar</button>
+        <button type="button" onclick="baixarBackupVisual(${idx})">📥 .JSON</button>
       </div>
     </div>
   `).join("");
@@ -2699,7 +2649,7 @@ async function listarBackupsLocais() {
 async function restaurarBackupVisual(idx) {
   const item = (window._cacheBackupsVisuais || [])[idx];
   if (!item?.dados?.capitulos) return;
-  if (!confirm(`?? Restaurar "${item.rotulo}" (${item.stats.comTexto} capítulos com texto)?\n\nUm backup do estado atual será feito antes.`)) return;
+  if (!confirm(`📖 Restaurar "${item.rotulo}" (${item.stats.comTexto} capítulos com texto)?\n\nUm backup do estado atual será feito antes.`)) return;
 
   await criarBackupRapido("antes_restaurar_local");
   projetoLivro = JSON.parse(JSON.stringify(item.dados));
@@ -2712,28 +2662,27 @@ async function restaurarBackupVisual(idx) {
   renderizarListaCapitulos();
   carregarCapituloNaTela(capituloAtual);
   fecharModalRecuperacao();
-  toast(`? Restaurado! (${item.stats.comTexto} capítulos)`, 5000);
+  toast(`✅ Restaurado! (${item.stats.comTexto} capítulos)`, 5000);
 }
 
 function baixarBackupVisual(idx) {
   const item = (window._cacheBackupsVisuais || [])[idx];
   if (!item?.dados) return;
   baixarBlobArquivo(new Blob([JSON.stringify(item.dados, null, 2)], { type: "application/json;charset=utf-8" }), `backup_${item.chave}_${agora()}.json`);
-  toast("?? Backup baixado!");
+  toast("📥 Backup baixado!");
 }
 
-/* ---------- PUXAR DO GITHUB (SINCRONIZAR VIA BLOBS API) ---------- */
 async function sincronizarTudo(silencioso = false) {
   try {
     if (!localStorage.getItem("gh_token")) {
-      if (!silencioso) toast("? Configure o GitHub primeiro.", 4000);
+      if (!silencioso) toast("⚠️ Configure o GitHub primeiro.", 4000);
       return false;
     }
-    if (!silencioso) toast("? Puxando do GitHub...");
+    if (!silencioso) toast("⬇️ Puxando do GitHub...");
 
     const arq = await lerArquivoGitHubCompleto(ARQ_HISTORIA, "main");
     if (!arq || !arq.texto) {
-      if (!silencioso) toast("? GitHub sem história ainda. Local mantido.", 4000);
+      if (!silencioso) toast("⚠️ GitHub sem história ainda. Local mantido.", 4000);
     } else {
       const remoto = JSON.parse(arq.texto);
       const statsRemoto = contarEstatisticasProjeto(remoto);
@@ -2755,12 +2704,12 @@ async function sincronizarTudo(silencioso = false) {
           reconstruirIndices();
           renderizarListaCapitulos();
           carregarCapituloNaTela(capituloAtual);
-          if (!silencioso) toast(`? História sincronizada (${statsRemoto.comTexto} capítulos)!`, 4000);
+          if (!silencioso) toast(`✅ História sincronizada (${statsRemoto.comTexto} capítulos)!`, 4000);
         } else {
-          if (!silencioso) toast(`? Versão local é mais recente ou completa. Não sobrescrevi.`, 4000);
+          if (!silencioso) toast(`⚠️ Versão local é mais recente ou completa. Não sobrescrevi.`, 4000);
         }
       } else {
-        if (!silencioso) toast("? Commit remoto está vazio! Local preservado.", 5000);
+        if (!silencioso) toast("⚠️ Commit remoto está vazio! Local preservado.", 5000);
       }
     }
 
@@ -2783,18 +2732,17 @@ async function sincronizarTudo(silencioso = false) {
     return true;
   } catch(e) {
     console.error("[sync]", e);
-    if (!silencioso) toast("? Erro ao sincronizar: " + e.message, 5000);
+    if (!silencioso) toast("❌ Erro ao sincronizar: " + e.message, 5000);
     return false;
   }
 }
 
-/* ---------- SALVAR NO GITHUB (COM BACKUP RÁPIDO + VERIFICAÇÃO PÓS-COMMIT) ---------- */
 async function salvarNoGitHub(silencioso = false) {
   try { salvarCapituloAtualNaMemoria(); } catch(e){ console.warn(e); }
 
   const stats = contarEstatisticasProjeto(projetoLivro);
   if (stats.totalCaps === 0 || stats.comTexto === 0) {
-    if (!silencioso) toast("? SALVAMENTO BLOQUEADO: nenhum capítulo com conteúdo. Nada foi enviado.", 5000);
+    if (!silencioso) toast("⚠️ SALVAMENTO BLOQUEADO: nenhum capítulo com conteúdo. Nada foi enviado.", 5000);
     return false;
   }
 
@@ -2806,11 +2754,11 @@ async function salvarNoGitHub(silencioso = false) {
     if (ultimo && ultimo.capsComConteudo > 0 && stats.comTexto < ultimo.capsComConteudo) {
       if (!silencioso) {
         const ok = confirm(
-          `? ATENÇÃO: antes havia ${ultimo.capsComConteudo} capítulo(s) com texto.\n` +
+          `⚠️ ATENÇÃO: antes havia ${ultimo.capsComConteudo} capítulo(s) com texto.\n` +
           `Agora há ${stats.comTexto}.\n\n` +
           `Continuar mesmo assim?`
         );
-        if (!ok) { toast("? Salvamento cancelado.", 4000); return false; }
+        if (!ok) { toast("⚠️ Salvamento cancelado.", 4000); return false; }
       } else {
         return false;
       }
@@ -2819,12 +2767,12 @@ async function salvarNoGitHub(silencioso = false) {
 
   const token = localStorage.getItem("gh_token");
   if (!token) {
-    if (!silencioso) toast("? GitHub não configurado. Backup local rápido salvo!", 4000);
+    if (!silencioso) toast("⚠️ GitHub não configurado. Backup local rápido salvo!", 4000);
     return false;
   }
 
   try {
-    if (!silencioso) toast("? Enviando ao GitHub...");
+    if (!silencioso) toast("⬆️ Enviando ao GitHub...");
 
     let shaAtual = null;
     try {
@@ -2844,7 +2792,7 @@ async function salvarNoGitHub(silencioso = false) {
     const resp = await apiGitHub(`contents/${ARQ_HISTORIA}`, {
       method: "PUT",
       body: JSON.stringify({
-        message: `? Atualização ${new Date().toLocaleString("pt-BR")} (${stats.comTexto} cap.)`,
+        message: `☁️ Atualização ${new Date().toLocaleString("pt-BR")} (${stats.comTexto} cap.)`,
         content: payloadB64,
         ...(shaAtual ? { sha: shaAtual } : {})
       })
@@ -2879,56 +2827,53 @@ async function salvarNoGitHub(silencioso = false) {
     });
 
     histPendente = false;
-    badge(`? ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} (${stats.comTexto} cap.)`, "var(--success)");
-    if (!silencioso) toast(`? Salvo e verificado no GitHub (${stats.comTexto} capítulos)!`, 4000);
+    badge(`☁️ ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} (${stats.comTexto} cap.)`, "var(--success)");
+    if (!silencioso) toast(`✅ Salvo e verificado no GitHub (${stats.comTexto} capítulos)!`, 4000);
     return true;
   } catch(e) {
     console.error("[salvar]", e);
-    if (!silencioso) toast("? Erro no GitHub (BACKUP LOCAL SALVO): " + e.message, 6500);
+    if (!silencioso) toast("⚠️ Erro no GitHub (BACKUP LOCAL SALVO): " + e.message, 6500);
     return false;
   }
 }
 
-/* ---------- FORÇAR SALVAMENTO ---------- */
 async function forcarSalvamento() {
-  toast("? Forçando salvamento + backup rápido...");
+  toast("⚡ Forçando salvamento + backup rápido...");
   try {
     salvarCapituloAtualNaMemoria();
     await criarBackupRapido("forcar_salvamento");
     await dbSet("projeto", { dados: projetoLivro, atualizadoEm: agora(), capituloAtual });
     await salvarDicionarioNaPastaInterna();
-    badge("?? Local+Backup OK", "var(--warn)");
+    badge("💽 Local+Backup OK", "var(--warn)");
   } catch(e){ console.error("Falha local:", e); }
 
   try {
-    if (!localStorage.getItem("gh_token")) { toast("? Salvo local + backup. Configure GitHub para nuvem.", 4000); return; }
+    if (!localStorage.getItem("gh_token")) { toast("⚠️ Salvo local + backup. Configure GitHub para nuvem.", 4000); return; }
     const ok = await salvarNoGitHub(true);
-    if (ok !== false) toast("? Salvo + Verificado (Local + Backup + GitHub)!");
-    else toast("? GitHub falhou. Dados e backup salvos LOCALMENTE.", 4500);
-  } catch(e) { toast("? Nuvem falhou. Backup local preservado: " + e.message, 5000); }
+    if (ok !== false) toast("✅ Salvo + Verificado (Local + Backup + GitHub)!");
+    else toast("⚠️ GitHub falhou. Dados e backup salvos LOCALMENTE.", 4500);
+  } catch(e) { toast("⚠️ Nuvem falhou. Backup local preservado: " + e.message, 5000); }
 }
 
-/* ---------- DESCARTAR SELEÇÃO ---------- */
 async function descartarVersaoAtual() {
   const sel = $("selectCommits");
-  if (!sel?.value) { toast("? Selecione uma versão primeiro."); return; }
+  if (!sel?.value) { toast("⚠️ Selecione uma versão primeiro."); return; }
   sel.value = "";
-  toast("? Seleção limpa.");
+  toast("❌ Seleção limpa.");
 }
 
-/* ---------- DICIONÁRIO REMOTO & EXPORTAÇÃO ---------- */
 async function salvarDicionarioGitHub(silencioso = false) {
   const token = localStorage.getItem("gh_token");
   if (!token) {
-    if (!silencioso) toast("? Configure o GitHub primeiro.", 4000);
+    if (!silencioso) toast("⚠️ Configure o GitHub primeiro.", 4000);
     return false;
   }
   if (dicionario.length === 0) {
-    if (!silencioso) toast("? Dicionário vazio. Nada enviado.", 4000);
+    if (!silencioso) toast("⚠️ Dicionário vazio. Nada enviado.", 4000);
     return false;
   }
   try {
-    if (!silencioso) toast("? Enviando dicionário...");
+    if (!silencioso) toast("⬆️ Enviando dicionário...");
     let shaAtual = null;
     try {
       const r = await apiGitHub(`contents/${ARQ_DICIONARIO}?ref=main`);
@@ -2944,7 +2889,7 @@ async function salvarDicionarioGitHub(silencioso = false) {
     const resp = await apiGitHub(`contents/${ARQ_DICIONARIO}`, {
       method: "PUT",
       body: JSON.stringify({
-        message: `? Dicionário: ${dicionario.length} verbetes (${new Date().toLocaleString("pt-BR")})`,
+        message: `📖 Dicionário: ${dicionario.length} verbetes (${new Date().toLocaleString("pt-BR")})`,
         content: payloadB64,
         ...(shaAtual ? { sha: shaAtual } : {})
       })
@@ -2952,33 +2897,33 @@ async function salvarDicionarioGitHub(silencioso = false) {
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     dicPendente = false;
     reconstruirIndices();
-    if (!silencioso) toast(`? Dicionário salvo (${dicionario.length} verbetes)!`);
+    if (!silencioso) toast(`✅ Dicionário salvo (${dicionario.length} verbetes)!`);
     return true;
   } catch(e) {
-    if (!silencioso) toast("? Erro: " + e.message, 5000);
+    if (!silencioso) toast("❌ Erro: " + e.message, 5000);
     return false;
   }
 }
 
 async function resetarDicionarioGitHub() {
-  if (!confirm("? Apagar o dicionário_global.json do GitHub? O local NÃO será afetado.")) return;
+  if (!confirm("⚠️ Apagar o dicionario_global.json do GitHub? O local NÃO será afetado.")) return;
   const token = localStorage.getItem("gh_token");
-  if (!token) { toast("? Configure o GitHub primeiro."); return; }
+  if (!token) { toast("⚠️ Configure o GitHub primeiro."); return; }
   try {
     const r = await apiGitHub(`contents/${ARQ_DICIONARIO}?ref=main`);
-    if (!r.ok) { toast("? Nada para apagar."); return; }
+    if (!r.ok) { toast("⚠️ Nada para apagar."); return; }
     const { sha } = await r.json();
     const resp = await apiGitHub(`contents/${ARQ_DICIONARIO}`, {
       method: "DELETE",
-      body: JSON.stringify({ message: "?? Remover dicionário remoto", sha })
+      body: JSON.stringify({ message: "🗑️ Remover dicionário remoto", sha })
     });
-    if (resp.ok) toast("? Removido do GitHub!");
+    if (resp.ok) toast("✅ Removido do GitHub!");
     else throw new Error(`HTTP ${resp.status}`);
-  } catch(e) { toast("? " + e.message, 5000); }
+  } catch(e) { toast("❌ " + e.message, 5000); }
 }
 
 function exportarDicionarioJson() {
-  if (dicionario.length === 0) { toast("? Dicionário vazio."); return; }
+  if (dicionario.length === 0) { toast("⚠️ Dicionário vazio."); return; }
   try {
     const blob = new Blob([JSON.stringify({
       atualizadoEm: dicAtualizadoEm || agora(),
@@ -2986,8 +2931,8 @@ function exportarDicionarioJson() {
       termos: dicionario
     }, null, 2)], { type: "application/json;charset=utf-8" });
     baixarBlobArquivo(blob, `dicionario_${agora()}.json`);
-    toast(`? ${dicionario.length} verbetes exportados!`);
-  } catch(e) { toast("? " + e.message); }
+    toast(`✅ ${dicionario.length} verbetes exportados!`);
+  } catch(e) { toast("❌ " + e.message); }
 }
 
 async function importarBaseTxt(event) {
@@ -2995,10 +2940,10 @@ async function importarBaseTxt(event) {
   if (!file) return;
   event.target.value = "";
   try {
-    toast("? Lendo .txt...");
+    toast("⏳ Lendo .txt...");
     const conteudo = await file.text();
     const novos = parsearConteudoTxtParaTermos(conteudo);
-    if (novos.length === 0) { toast("? Nenhum termo válido encontrado."); return; }
+    if (novos.length === 0) { toast("⚠️ Nenhum termo válido encontrado."); return; }
     const substituir = $("chkSubstituirBase")?.checked;
     if (substituir) {
       dicionario = novos;
@@ -3012,8 +2957,8 @@ async function importarBaseTxt(event) {
     reconstruirIndices();
     renderizarListaTermos();
     atualizarStatusDic();
-    toast(`? ${novos.length} termos importados (total: ${dicionario.length})`);
-  } catch(e) { toast("? " + e.message, 5000); }
+    toast(`✅ ${novos.length} termos importados (total: ${dicionario.length})`);
+  } catch(e) { toast("❌ " + e.message, 5000); }
 }
 </script>
 </body>
