@@ -208,20 +208,21 @@
       </div>
       <button type="button" class="btn-save" onclick="$('inputImportarHistoria').click()" title="Importar história (.json, .html, .docx, .pdf, .txt)">?? Importar</button>
       <input type="file" id="inputImportarHistoria" accept=".json,.html,.htm,.docx,.pdf,.txt,application/json,text/html,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="importarHistoriaArquivo(event)">
-      <label class="chk-inline"><input type="checkbox" id="togglePopupAuto" checked> ?? Popup</label>
-      <label class="chk-inline" title="Avança ou cria a próxima página ao forçar para baixo no fim"><input type="checkbox" id="toggleAutoProximo" checked> ?? Próxima ao fim</label>
-      <button type="button" onclick="irParaCapituloAnterior()" title="Capítulo anterior">?? Cap.</button>
-      <button type="button" onclick="irParaProximoCapitulo()" title="Próximo capítulo">?? Cap.</button>
-      <button type="button" onclick="irParaInicioTexto()" title="Início">??</button>
-      <button type="button" onclick="irParaFimTexto()" title="Fim">??</button>
-      <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Comfortaa">?? Aa</button>
+<label class="chk-inline"><input type="checkbox" id="togglePopupAuto" checked> 💡 Popup</label>
+      <label class="chk-inline" title="Avança ou cria a próxima página ao forçar para baixo no fim"><input type="checkbox" id="toggleAutoProximo" checked> ⏭️ Próxima ao fim</label>
+      <button type="button" onclick="irParaCapituloAnterior()" title="Capítulo anterior">🔼 Cap.</button>
+      <button type="button" onclick="irParaProximoCapitulo()" title="Próximo capítulo">🔽 Cap.</button>
+      <button type="button" onclick="irParaInicioTexto()" title="Início">🔝</button>
+      <button type="button" onclick="irParaFimTexto()" title="Fim">🔚</button>
+      <button type="button" onclick="aplicarFonteConfortaa()" title="Aplicar fonte Comfortaa">🔤 Aa</button>
       <div class="global-search-box" title="Buscar (Ctrl+F)">
-        <span style="font-size:11px;padding-left:2px;">??</span>
+        <span style="font-size:11px;padding-left:2px;">🔍</span>
         <input type="text" id="inputBuscaGlobal" placeholder="Buscar em todos..." oninput="executarBuscaGlobal()" onkeydown="teclaBuscaGlobal(event)">
         <span id="buscaGlobalCount">0/0</span>
-        <button type="button" onclick="navegarBuscaGlobal(-1)" title="Anterior">?</button>
-        <button type="button" onclick="navegarBuscaGlobal(1)" title="Próxima">?</button>
-        <button type="button" onclick="limparBuscaGlobal()" title="Limpar">?</button>
+        <button type="button" onclick="navegarBuscaGlobal(-1)" title="Anterior">▲</button>
+        <button type="button" onclick="navegarBuscaGlobal(1)" title="Próxima">▼</button>
+        <button type="button" onclick="limparBuscaGlobal()" title="Limpar">✕</button>
+      </div>
       </div>
     </span>
   </div>
