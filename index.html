@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V 4.2.1 - Editor de Última Memória</title>
+<title>GraphZO // V4.2.4 - Αύριο το πρωί</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -405,7 +405,7 @@
 
 <div class="status-bar">
   <span id="statusText">ÍNDICE: ATIVO</span>
-  <span id="wordCount">PALAVRAS: 0</span>
+  <span id="wordCount">CAPÍTULOS: 0 | PALAVRAS: 0 | PÁGINAS: ~0</span>
 </div>
 
 <script>
@@ -2270,26 +2270,52 @@ function atualizarTituloCapituloDinamico(){
   if (mudou) renderizarListaCapitulos();
 }
 
-function atualizarContador(){
-  const texto = extrairTextoPuroDeHtml($("editorContent").innerHTML || "");
-  const palavras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
-  $("wordCount").textContent = `PALAVRAS: ${palavras}`;
-}
-const atualizarTituloDeb = debounce(atualizarTituloCapituloDinamico, 250);
-const atualizarContadorDeb = debounce(atualizarContador, 300);
+const PALAVRAS_POR_PAGINA = 250; // Ajuste se desejar (ex: 250 ou 300 palavras por página)
 
-let isDragging = false; let dragOffsetX = 0; let dragOffsetY = 0;
-const popupEl = $("popupDeteccao");
-const popupHeader = $("popupHeader");
-function iniciarArrasto(e) {
-  if (e.target.closest('button') || e.target.tagName === 'IMG') return;
-  isDragging = true;
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  const rect = popupEl.getBoundingClientRect();
-  dragOffsetX = clientX - rect.left; dragOffsetY = clientY - rect.top;
-  popupEl.style.transform = "none";
-  if (e.cancelable) e.preventDefault();
+function atualizarContador() {
+  const el = $("wordCount");
+  if (!el) return;
+
+  const caps = projetoLivro?.capitulos || {};
+  const ids = Object.keys(caps);
+  const totalCapitulos = ids.length;
+
+  let totalPalavras = 0;
+
+  // Texto do editor em tempo real (caso esteja na aba do editor)
+  const editor = $("editorContent");
+  const htmlEditorAtual = editor ? extrairHtmlSemBusca(editor) : null;
+
+  if (capitulosCarregadosNaTela.length > 1 && editor) {
+    // Se houver múltiplos capítulos carregados na tela ao mesmo tempo
+    const blocosNaTela = extrairBlocosCapitulosDoEditor();
+    for (const id of ids) {
+      const html = (id in blocosNaTela)
+        ? blocosNaTela[id]
+        : (caps[id]?.conteudo_xhtml || "");
+      const txt = extrairTextoPuroDeHtml(html).trim();
+      if (txt) totalPalavras += txt.split(/\s+/).length;
+    }
+  } else {
+    // Modo padrão: 1 capítulo na tela
+    for (const id of ids) {
+      const html = (id === capituloAtual && htmlEditorAtual !== null)
+        ? htmlEditorAtual
+        : (caps[id]?.conteudo_xhtml || "");
+      const txt = extrairTextoPuroDeHtml(html).trim();
+      if (txt) totalPalavras += txt.split(/\s+/).length;
+    }
+  }
+
+  // Cálculo estimado de páginas (mínimo 0 se não houver palavras)
+  const totalPaginas = totalPalavras > 0 ? Math.ceil(totalPalavras / PALAVRAS_POR_PAGINA) : 0;
+
+  // Formatação com separador de milhar no padrão brasileiro
+  const capFmt = totalCapitulos.toLocaleString("pt-BR");
+  const palFmt = totalPalavras.toLocaleString("pt-BR");
+  const pagFmt = totalPaginas.toLocaleString("pt-BR");
+
+  el.textContent = `CAPÍTULOS: ${capFmt} | PALAVRAS: ${palFmt} | PÁGINAS: ~${pagFmt}`;
 }
 function moverArrasto(e) {
   if (!isDragging) return; e.preventDefault();
