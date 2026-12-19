@@ -162,7 +162,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V4.2.6 -IMG- Αύριο το πρωί</span></h1>
+    <h1>SYS_GRAPHZO // <span>V4.2.7 -IMG- Αύριο το πρωί</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -3023,6 +3023,7 @@ function detectarPopupAuto(){
 }
 
 function lookupCliqueDuplo(){
+  if (!$("togglePopupAuto")?.checked || abaAtual !== "editor") return;
   const sel = window.getSelection();
   let palavra = (sel ? sel.toString() : "").trim();
   if (!palavra){
