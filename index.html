@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V4.2.8 -IMG- Αύριο το πρωί</title>
+<title>GraphZO // V4.2.9 -IMG- Αύριο το πρωί</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -199,7 +199,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V4.2.8 -IMG- Αύριο το πρωί</span></h1>
+    <h1>SYS_GRAPHZO // <span>V4.2.9 -IMG- Αύριο το πρωί</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -276,9 +276,9 @@
   <button type="button" onclick="definirTamanhoImagem(50)">50%</button>
   <button type="button" onclick="definirTamanhoImagem(100)">100%</button>
   <div class="img-tb-sep"></div>
-  <button type="button" onclick="alinharImagem('left')" title="Alinhar à esquerda">⬅️</button>
+  <button type="button" onclick="alinharImagem('left')" title="Posicionar à esquerda">⬅️</button>
   <button type="button" onclick="alinharImagem('center')" title="Centralizar">⏺️</button>
-  <button type="button" onclick="alinharImagem('right')" title="Alinhar à direita">➡️</button>
+  <button type="button" onclick="alinharImagem('right')" title="Posicionar à direita">➡️</button>
   <div class="img-tb-sep"></div>
   <button type="button" onclick="copiarImagemSelecionada()" title="Copiar imagem para o clipboard">📋 Copiar</button>
   <button type="button" class="btn-purple" onclick="colarDoClipboardNaImagem(true)" title="Substituir imagem selecionada pelo clipboard">📥 Subst. Clip</button>
@@ -736,19 +736,31 @@ function ajustarTamanhoImagem(delta) {
 
 function alinharImagem(modo) {
   if (!imagemSelecionada) return;
-  imagemSelecionada.style.display = "block";
+
+  const img = imagemSelecionada;
+  img.style.display = "block";
+  img.style.float = ""; // limpa float antigo
+
   if (modo === "left") {
-    imagemSelecionada.style.marginLeft = "0";
-    imagemSelecionada.style.marginRight = "auto";
+    img.style.marginLeft = "0";
+    img.style.marginRight = "auto";
   } else if (modo === "center") {
-    imagemSelecionada.style.marginLeft = "auto";
-    imagemSelecionada.style.marginRight = "auto";
+    img.style.marginLeft = "auto";
+    img.style.marginRight = "auto";
   } else if (modo === "right") {
-    imagemSelecionada.style.marginLeft = "auto";
-    imagemSelecionada.style.marginRight = "0";
+    img.style.marginLeft = "auto";
+    img.style.marginRight = "0";
   }
-  posicionarBarraImagem(imagemSelecionada);
+
+  // Se a imagem estiver dentro de um <p>, alinha o parágrafo também
+  const pai = img.parentElement;
+  if (pai && pai.tagName === "P") {
+    pai.style.textAlign = modo === "left" ? "left" : modo === "right" ? "right" : "center";
+  }
+
+  posicionarBarraImagem(img);
   aoDigitar();
+  toast(`🖼️ Imagem alinhada à ${modo === "left" ? "esquerda" : modo === "right" ? "direita" : "centro"}.`);
 }
 
 async function imagemParaBlobPng(img) {
