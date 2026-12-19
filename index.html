@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V4.2.7 -IMG- Αύριο το πρωί</title>
+<title>GraphZO // V4.2.8 -IMG- Αύριο το πρωί</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -68,9 +68,46 @@
   .item-card strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item-card.active{border-color:var(--accent-cyan);background:#082f49}
   .item-card.loaded-badge::after{content:"•";color:var(--success);font-size:9px;flex-shrink:0;}
-  .editor-area{flex:1;display:flex;flex-direction:column;background:var(--bg-base);overflow-y:auto;padding:12px;scroll-behavior:smooth;height:100%;width:100%;}
+  .editor-area{flex:1;display:flex;flex-direction:column;background:var(--bg-base);overflow-y:auto;padding:12px;scroll-behavior:smooth;height:100%;width:100%;position:relative;}
   #editorContent{width:100%;flex:1;min-height:100%;background:var(--bg-card);padding:18px;border-radius:4px;border:1px solid var(--border-neon);outline:none;font-family:'Comfortaa',cursive,sans-serif;font-size:14px;line-height:1.6;color:#fff;}
   #editorContent p{margin-bottom:1em}
+  #editorContent img{max-width:100%;height:auto;border-radius:4px;cursor:pointer;transition:box-shadow 0.15s,outline 0.15s;}
+  #editorContent img.img-selecionada{outline:2px solid var(--accent-cyan);box-shadow:0 0 14px rgba(6,182,212,0.55);}
+  /* BARRA FLUTUANTE DE EDIÇÃO DE IMAGEM */
+  #imageToolbar{
+    position:fixed;
+    z-index:9998;
+    background:var(--bg-panel);
+    border:2px solid var(--accent-cyan);
+    border-radius:8px;
+    padding:6px 8px;
+    display:none;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.92);
+    max-width:96vw;
+  }
+  #imageToolbar.ativo{display:flex;}
+  #imageToolbar button{
+    min-height:26px;
+    padding:3px 7px;
+    font-size:11px;
+    border-radius:4px;
+  }
+  #imageToolbar input[type=range]{
+    width:85px;
+    accent-color:var(--accent-cyan);
+    cursor:pointer;
+  }
+  #imgSizeLabel{
+    font-size:11px;
+    color:var(--accent-cyan);
+    font-weight:bold;
+    min-width:36px;
+    text-align:center;
+  }
+  .img-tb-sep{width:1px;height:18px;background:var(--border-neon);margin:0 2px;}
   .cap-divider{margin:36px 0 24px 0;padding:10px 14px;border-top:2px dashed var(--accent-cyan);border-bottom:1px solid var(--border-neon);background:rgba(6,182,212,0.08);color:var(--accent-cyan);font-family:'Courier New',monospace;font-size:11px;font-weight:bold;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center;user-select:none;border-radius:4px;}
   .status-bar{background:var(--bg-panel);border-top:1px solid var(--accent-cyan);padding:6px 12px;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;flex-shrink:0;}
   #popupDeteccao{position:fixed;top:15%;left:50%;transform:translateX(-50%);width:380px;max-width:96vw;min-width:260px;min-height:120px;max-height:50vh;background:var(--bg-panel);border:2px solid var(--accent-cyan);border-radius:8px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.95);z-index:9999;display:none;resize:both;overflow:auto;}
@@ -162,7 +199,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V4.2.7 -IMG- Αύριο το πρωί</span></h1>
+    <h1>SYS_GRAPHZO // <span>V4.2.8 -IMG- Αύριο το πρωί</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -194,6 +231,7 @@
       <button type="button" onclick="formatar('italic')">🖌️ <i>I</i></button>
       <button type="button" onclick="formatar('underline')">🖌️ <u>U</u></button>
       <button type="button" onclick="inserirParagrafoID()">¶+ Parág.</button>
+      <button type="button" onclick="inserirNovaImagemBotao()" title="Inserir imagem do arquivo">🖼️ Img</button>
       <button type="button" onclick="criarNovoCapitulo()">➕ +Cap.</button>
       <button type="button" class="btn-danger" onclick="deletarCapituloAtual()">🗑️ Cap.</button>
       <div class="export-dropdown-wrap" id="wrapExportarHistoria">
@@ -208,6 +246,7 @@
       </div>
       <button type="button" class="btn-save" onclick="$('inputImportarHistoria').click()" title="Importar história (.json, .html, .docx, .pdf, .txt)">📥 Importar</button>
       <input type="file" id="inputImportarHistoria" accept=".json,.html,.htm,.docx,.pdf,.txt,application/json,text/html,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="importarHistoriaArquivo(event)">
+      <input type="file" id="inputImagemEditor" accept="image/*" style="display:none" onchange="processarUploadImagemEditor(event)">
       <label class="chk-inline"><input type="checkbox" id="togglePopupAuto" checked> 💡 Popup</label>
       <label class="chk-inline" title="Avança ou cria a próxima página ao forçar para baixo no fim"><input type="checkbox" id="toggleAutoProximo" checked> ⏭️ Próxima ao fim</label>
       <button type="button" onclick="irParaCapituloAnterior()" title="Capítulo anterior">🔼 Cap.</button>
@@ -225,6 +264,29 @@
       </div>
     </span>
   </div>
+</div>
+
+<!-- BARRA FLUTUANTE DE EDIÇÃO DE IMAGEM -->
+<div id="imageToolbar" onmousedown="event.stopPropagation()">
+  <button type="button" onclick="ajustarTamanhoImagem(-10)" title="Diminuir 10%">➖</button>
+  <input type="range" id="imgSizeRange" min="10" max="100" value="100" oninput="definirTamanhoImagem(this.value)">
+  <span id="imgSizeLabel">100%</span>
+  <button type="button" onclick="ajustarTamanhoImagem(10)" title="Aumentar 10%">➕</button>
+  <button type="button" onclick="definirTamanhoImagem(25)">25%</button>
+  <button type="button" onclick="definirTamanhoImagem(50)">50%</button>
+  <button type="button" onclick="definirTamanhoImagem(100)">100%</button>
+  <div class="img-tb-sep"></div>
+  <button type="button" onclick="alinharImagem('left')" title="Alinhar à esquerda">⬅️</button>
+  <button type="button" onclick="alinharImagem('center')" title="Centralizar">⏺️</button>
+  <button type="button" onclick="alinharImagem('right')" title="Alinhar à direita">➡️</button>
+  <div class="img-tb-sep"></div>
+  <button type="button" onclick="copiarImagemSelecionada()" title="Copiar imagem para o clipboard">📋 Copiar</button>
+  <button type="button" class="btn-purple" onclick="colarDoClipboardNaImagem(true)" title="Substituir imagem selecionada pelo clipboard">📥 Subst. Clip</button>
+  <button type="button" class="btn-save" onclick="colarDoClipboardNaImagem(false)" title="Inserir nova imagem do clipboard abaixo">➕ Inserir Clip</button>
+  <button type="button" onclick="substituirPorArquivo()" title="Trocar por arquivo local">📂 Trocar</button>
+  <button type="button" onclick="abrirModalImagem(imagemSelecionada?.src)" title="Ampliar imagem">🔍</button>
+  <button type="button" class="btn-danger" onclick="excluirImagemSelecionada()" title="Excluir imagem">🗑️</button>
+  <button type="button" onclick="deselecionarImagem()" title="Fechar barra">✕</button>
 </div>
 
 <div id="bannerPastaDic">
@@ -387,7 +449,7 @@
     <div class="atalho-linha"><span>Itálico</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">I</span></span></div>
     <div class="atalho-linha"><span>Sublinhado</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">U</span></span></div>
     <div class="atalho-categoria">🛠️ UTILITÁRIOS</div>
-    <div class="atalho-linha"><span>Fechar popup / modal / desfazer auto-correção</span><span class="atalho-teclas"><span class="tecla">Esc</span></span></div>
+    <div class="atalho-linha"><span>Fechar popup / barra imagem / desfazer auto-correção</span><span class="atalho-teclas"><span class="tecla">Esc</span></span></div>
     <div class="atalho-linha"><span>Buscar em todos os capítulos</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">F</span></span></div>
     <div class="atalho-linha"><span>Mostrar esta tela</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">/</span></span></div>
     <div class="easter-hint">"Você encontrou o protocolo. Use-o com sabedoria."</div>
@@ -444,6 +506,11 @@ let pastaDicionarioHandle = null;
 // Controle de auto-correção e palavras ignoradas pelo usuário via ESC
 const palavrasIgnoradasAutoCorrecao = new Set();
 let ultimaAutoCorrecao = null;
+
+// Controle do Editor de Imagens
+let imagemSelecionada = null;
+let imagemCopiadaMemoria = null;
+let modoSubstituirArquivoImg = false;
 
 let capituloAtual = "cap_1";
 let capitulosCarregadosNaTela = [];
@@ -591,6 +658,292 @@ function abrirGitHubDireto() {
   toast(`🌐 Abrindo ${url}`, 3000);
 }
 
+/* =========================================================
+   EDITOR DE IMAGENS (SELEÇÃO, TAMANHO, CLIPBOARD, COLAR)
+   ========================================================= */
+function posicionarBarraImagem(img) {
+  const tb = $("imageToolbar");
+  if (!tb || !img || !img.isConnected) return;
+  tb.classList.add("ativo");
+  const rect = img.getBoundingClientRect();
+  const tbRect = tb.getBoundingClientRect();
+  let top = rect.top - tbRect.height - 8;
+  if (top < 6) top = rect.bottom + 8;
+  if (top + tbRect.height > window.innerHeight - 6) {
+    top = Math.max(6, window.innerHeight - tbRect.height - 6);
+  }
+  let left = rect.left;
+  if (left + tbRect.width > window.innerWidth - 6) {
+    left = Math.max(6, window.innerWidth - tbRect.width - 6);
+  }
+  if (left < 6) left = 6;
+  tb.style.top = top + "px";
+  tb.style.left = left + "px";
+}
+
+function obterPercentualAtualImagem(img) {
+  if (!img) return 100;
+  const wStyle = img.style.width || "";
+  const m = wStyle.match(/^(\d+(?:\.\d+)?)%$/);
+  if (m) return Math.round(parseFloat(m[1]));
+  const editor = $("editorContent");
+  if (editor && editor.clientWidth > 0) {
+    const pct = Math.round((img.getBoundingClientRect().width / editor.clientWidth) * 100);
+    return Math.max(10, Math.min(100, pct));
+  }
+  return 100;
+}
+
+function selecionarImagemNoEditor(img) {
+  if (!img || img.tagName !== "IMG") return;
+  fecharPopup();
+  if (imagemSelecionada && imagemSelecionada !== img) {
+    imagemSelecionada.classList.remove("img-selecionada");
+  }
+  imagemSelecionada = img;
+  imagemSelecionada.classList.add("img-selecionada");
+  const pct = obterPercentualAtualImagem(img);
+  if ($("imgSizeRange")) $("imgSizeRange").value = pct;
+  if ($("imgSizeLabel")) $("imgSizeLabel").textContent = pct + "%";
+  requestAnimationFrame(() => posicionarBarraImagem(img));
+}
+
+function deselecionarImagem() {
+  if (imagemSelecionada) {
+    imagemSelecionada.classList.remove("img-selecionada");
+    imagemSelecionada = null;
+  }
+  const tb = $("imageToolbar");
+  if (tb) tb.classList.remove("ativo");
+}
+
+function definirTamanhoImagem(percent) {
+  if (!imagemSelecionada) return;
+  const val = Math.max(10, Math.min(100, parseInt(percent, 10) || 100));
+  imagemSelecionada.style.width = val + "%";
+  imagemSelecionada.style.height = "auto";
+  if ($("imgSizeRange")) $("imgSizeRange").value = val;
+  if ($("imgSizeLabel")) $("imgSizeLabel").textContent = val + "%";
+  posicionarBarraImagem(imagemSelecionada);
+  aoDigitar();
+}
+
+function ajustarTamanhoImagem(delta) {
+  if (!imagemSelecionada) return;
+  const atual = obterPercentualAtualImagem(imagemSelecionada);
+  definirTamanhoImagem(atual + delta);
+}
+
+function alinharImagem(modo) {
+  if (!imagemSelecionada) return;
+  imagemSelecionada.style.display = "block";
+  if (modo === "left") {
+    imagemSelecionada.style.marginLeft = "0";
+    imagemSelecionada.style.marginRight = "auto";
+  } else if (modo === "center") {
+    imagemSelecionada.style.marginLeft = "auto";
+    imagemSelecionada.style.marginRight = "auto";
+  } else if (modo === "right") {
+    imagemSelecionada.style.marginLeft = "auto";
+    imagemSelecionada.style.marginRight = "0";
+  }
+  posicionarBarraImagem(imagemSelecionada);
+  aoDigitar();
+}
+
+async function imagemParaBlobPng(img) {
+  return new Promise((resolve, reject) => {
+    const temp = new Image();
+    temp.crossOrigin = "anonymous";
+    temp.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = temp.naturalWidth || img.width || 1;
+        canvas.height = temp.naturalHeight || img.height || 1;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(temp, 0, 0);
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error("Falha ao converter imagem em PNG."));
+        }, "image/png");
+      } catch (e) { reject(e); }
+    };
+    temp.onerror = () => reject(new Error("Não foi possível carregar a imagem para cópia."));
+    temp.src = img.src;
+  });
+}
+
+async function copiarImagemSelecionada() {
+  if (!imagemSelecionada) return;
+  imagemCopiadaMemoria = imagemSelecionada.src;
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      const blobPng = await imagemParaBlobPng(imagemSelecionada);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPng })]);
+      toast("📋 Imagem copiada para o clipboard!");
+      return;
+    }
+  } catch (e) {
+    console.warn("Clipboard API falhou, usando cópia interna:", e);
+  }
+  toast("📋 Imagem copiada na memória interna (use Inserir Clip).");
+}
+
+function inserirElementoImagem(dataUrl, substituirAtual = false) {
+  const editor = $("editorContent");
+  if (!editor || !dataUrl) return;
+  if (substituirAtual && imagemSelecionada && editor.contains(imagemSelecionada)) {
+    imagemSelecionada.src = dataUrl;
+    posicionarBarraImagem(imagemSelecionada);
+    aoDigitar();
+    toast("✅ Imagem substituída!");
+    return;
+  }
+  const novaImg = document.createElement("img");
+  novaImg.src = dataUrl;
+  novaImg.style.width = "60%";
+  novaImg.style.height = "auto";
+  novaImg.style.display = "block";
+  novaImg.style.marginLeft = "auto";
+  novaImg.style.marginRight = "auto";
+  novaImg.style.marginTop = "8px";
+  novaImg.style.marginBottom = "8px";
+
+  const pWrapper = document.createElement("p");
+  pWrapper.id = `${capituloAtual}_img_${agora()}`;
+  pWrapper.style.marginBottom = "1em";
+  pWrapper.appendChild(novaImg);
+
+  if (imagemSelecionada && editor.contains(imagemSelecionada)) {
+    let bloco = imagemSelecionada;
+    while (bloco && bloco.parentNode !== editor) bloco = bloco.parentNode;
+    if (bloco && bloco.nextSibling) editor.insertBefore(pWrapper, bloco.nextSibling);
+    else editor.appendChild(pWrapper);
+  } else {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+      let bloco = sel.anchorNode;
+      while (bloco && bloco.parentNode !== editor) bloco = bloco.parentNode;
+      if (bloco && bloco.nextSibling) editor.insertBefore(pWrapper, bloco.nextSibling);
+      else editor.appendChild(pWrapper);
+    } else {
+      editor.appendChild(pWrapper);
+    }
+  }
+  aoDigitar();
+  selecionarImagemNoEditor(novaImg);
+  toast("✅ Imagem inserida!");
+}
+
+async function colarDoClipboardNaImagem(substituir = false) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.read) {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imgType = item.types.find(t => t.startsWith("image/"));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          const reader = new FileReader();
+          reader.onload = () => inserirElementoImagem(reader.result, substituir);
+          reader.readAsDataURL(blob);
+          return;
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Erro ao ler clipboard:", e);
+  }
+  if (imagemCopiadaMemoria) {
+    inserirElementoImagem(imagemCopiadaMemoria, substituir);
+    return;
+  }
+  toast("⚠️ Nenhuma imagem no clipboard. Use Ctrl+V ou 📂 Trocar.", 4000);
+}
+
+function substituirPorArquivo() {
+  modoSubstituirArquivoImg = true;
+  $("inputImagemEditor").click();
+}
+
+function inserirNovaImagemBotao() {
+  modoSubstituirArquivoImg = false;
+  $("inputImagemEditor").click();
+}
+
+function processarUploadImagemEditor(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  event.target.value = "";
+  const reader = new FileReader();
+  reader.onload = () => inserirElementoImagem(reader.result, modoSubstituirArquivoImg);
+  reader.readAsDataURL(file);
+}
+
+function excluirImagemSelecionada() {
+  if (!imagemSelecionada) return;
+  const img = imagemSelecionada;
+  deselecionarImagem();
+  const pai = img.parentElement;
+  img.remove();
+  if (pai && pai !== $("editorContent") && pai.tagName === "P" && !pai.textContent.trim() && !pai.querySelector("img")) {
+    pai.remove();
+  }
+  aoDigitar();
+  toast("🗑️ Imagem removida.");
+}
+
+function configurarEventosImagemEditor() {
+  const editor = $("editorContent");
+  const area = $("editorArea");
+  if (!editor) return;
+
+  editor.addEventListener("click", (e) => {
+    if (e.target && e.target.tagName === "IMG") {
+      e.preventDefault();
+      e.stopPropagation();
+      selecionarImagemNoEditor(e.target);
+    } else if (!e.target.closest("#imageToolbar")) {
+      deselecionarImagem();
+    }
+  });
+
+  // Intercepta duplo clique em imagem ANTES do lookup de dicionário
+  editor.addEventListener("dblclick", (e) => {
+    if (e.target && e.target.tagName === "IMG") {
+      e.preventDefault();
+      e.stopPropagation();
+      fecharPopup();
+      selecionarImagemNoEditor(e.target);
+    }
+  }, true);
+
+  // Colar imagem diretamente com Ctrl+V
+  editor.addEventListener("paste", (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type && item.type.startsWith("image/")) {
+        e.preventDefault();
+        const blob = item.getAsFile();
+        if (!blob) continue;
+        const reader = new FileReader();
+        reader.onload = () => inserirElementoImagem(reader.result, false);
+        reader.readAsDataURL(blob);
+        return;
+      }
+    }
+  });
+
+  if (area) {
+    area.addEventListener("scroll", () => {
+      if (imagemSelecionada) posicionarBarraImagem(imagemSelecionada);
+    });
+  }
+  window.addEventListener("resize", () => {
+    if (imagemSelecionada) posicionarBarraImagem(imagemSelecionada);
+  });
+}
+
 let larguraAnteriorDesktop = "";
 function toggleCapDesktop() {
   const sidebar = $("sidebarCapitulos");
@@ -614,6 +967,7 @@ function mudarAba(aba) {
     try { salvarCapituloAtualNaMemoria(); } catch(_){}
   }
   abaAtual = aba;
+  deselecionarImagem();
   $("containerEditor").style.display = aba === "editor" ? "flex" : "none";
   $("painelPersonagens").style.display = aba === "personagens" ? "flex" : "none";
   $("painelDicionario").style.display = aba === "dicionario" ? "flex" : "none";
@@ -700,6 +1054,7 @@ function renderizarListaCapitulos() {
 
 function selecionarCapitulo(id) {
   if (!projetoLivro.capitulos[id]) return;
+  deselecionarImagem();
   try { salvarCapituloAtualNaMemoria(); } catch(_){}
   carregarCapituloNaTela(id);
 }
@@ -707,6 +1062,7 @@ function selecionarCapitulo(id) {
 function carregarCapituloNaTela(id) {
   const editor = $("editorContent");
   if (!editor) return;
+  deselecionarImagem();
   if (!projetoLivro.capitulos[id]) {
     const ids = obterIdsCapitulosOrdenados();
     id = ids[0];
@@ -1458,7 +1814,6 @@ function baixarBlobArquivo(blob, nomeArquivo) {
 function gerarDocxBlobNativo(tituloLivro, capitulos) {
   const enc = new TextEncoder();
 
-  // Remove caracteres de controle XML 1.0 inválidos (mantém \t, \n, \r) e escapa entidades
   const xmlEsc = (s) =>
     String(s ?? "")
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
@@ -1734,6 +2089,7 @@ async function exportarHistoriaCompleta(formato) {
   section.capitulo{margin-bottom:42px;}
   hr.separador-cap{border:none;border-top:1px dashed #1e3a8a;margin:36px 0;}
   p{margin-bottom:1em;}
+  img{max-width:100%;height:auto;border-radius:4px;}
 </style></head><body>
 <h1 class="livro-titulo">${esc(projetoLivro.metadados?.titulo || "História Completa")}</h1>
 ${secoesHtml}
@@ -1757,107 +2113,104 @@ ${secoesHtml}
     return;
   }
 
-	if (formato === "pdf") {
-		if (!window.html2pdf) {
-		  toast("⚠️ PDF indisponível. Exportando .TXT como fallback...", 4000);
-		  await exportarHistoriaCompleta("txt");
-		  return;
-		}
+  if (formato === "pdf") {
+    if (!window.html2pdf) {
+      toast("⚠️ PDF indisponível. Exportando .TXT como fallback...", 4000);
+      await exportarHistoriaCompleta("txt");
+      return;
+    }
 
-		try {
-		  toast(`⏳ Gerando .PDF vetorial (${capitulos.length} capítulos)...`, 4000);
+    try {
+      toast(`⏳ Gerando .PDF vetorial (${capitulos.length} capítulos)...`, 4000);
 
-		  // Obtém o construtor jsPDF já embutido no html2pdf.bundle.min.js
-		  const tempWorker = html2pdf().set({
-			jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-		  }).from(document.createElement("div")).toPdf();
-		  const doc = await tempWorker.get("pdf");
+      const tempWorker = html2pdf().set({
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      }).from(document.createElement("div")).toPdf();
+      const doc = await tempWorker.get("pdf");
 
-		  const pageW = doc.internal.pageSize.getWidth();   // 210 mm
-		  const pageH = doc.internal.pageSize.getHeight();  // 297 mm
-		  const marginX = 20;
-		  const marginTop = 20;
-		  const marginBottom = 20;
-		  const maxWidth = pageW - marginX * 2;             // 170 mm
-		  const lineHeightNormal = 6.2;
-		  const lineHeightTitulo = 8.5;
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const marginX = 20;
+      const marginTop = 20;
+      const marginBottom = 20;
+      const maxWidth = pageW - marginX * 2;
+      const lineHeightNormal = 6.2;
+      const lineHeightTitulo = 8.5;
 
-		  let y = marginTop;
+      let y = marginTop;
 
-		  for (let idx = 0; idx < capitulos.length; idx++) {
-			const cap = capitulos[idx];
-			if (idx > 0) {
-			  doc.addPage();
-			  y = marginTop;
-			}
+      for (let idx = 0; idx < capitulos.length; idx++) {
+        const cap = capitulos[idx];
+        if (idx > 0) {
+          doc.addPage();
+          y = marginTop;
+        }
 
-			const primeiroJaEhTitulo =
-			  cap.paragrafos.length > 0 &&
-			  /^(cap[íi]tulo|chapter|kapitel)\b/i.test(cap.paragrafos[0].texto);
+        const primeiroJaEhTitulo =
+          cap.paragrafos.length > 0 &&
+          /^(cap[íi]tulo|chapter|kapitel)\b/i.test(cap.paragrafos[0].texto);
 
-			if (!primeiroJaEhTitulo) {
-			  doc.setFont("helvetica", "bold");
-			  doc.setFontSize(15);
-			  doc.setTextColor(180, 83, 9);
-			  const linhasTit = doc.splitTextToSize(String(cap.titulo || ""), maxWidth);
-			  for (const linha of linhasTit) {
-				if (y + lineHeightTitulo > pageH - marginBottom) {
-				  doc.addPage();
-				  y = marginTop;
-				}
-				doc.text(linha, marginX, y);
-				y += lineHeightTitulo;
-			  }
-			  y += 4;
-			}
+        if (!primeiroJaEhTitulo) {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(15);
+          doc.setTextColor(180, 83, 9);
+          const linhasTit = doc.splitTextToSize(String(cap.titulo || ""), maxWidth);
+          for (const linha of linhasTit) {
+            if (y + lineHeightTitulo > pageH - marginBottom) {
+              doc.addPage();
+              y = marginTop;
+            }
+            doc.text(linha, marginX, y);
+            y += lineHeightTitulo;
+          }
+          y += 4;
+        }
 
-			for (let pIdx = 0; pIdx < cap.paragrafos.length; pIdx++) {
-			  const textoP = String(cap.paragrafos[pIdx]?.texto || "")
-				.replace(/\u00A0/g, " ")
-				.trim();
-			  if (!textoP) continue;
+        for (let pIdx = 0; pIdx < cap.paragrafos.length; pIdx++) {
+          const textoP = String(cap.paragrafos[pIdx]?.texto || "")
+            .replace(/\u00A0/g, " ")
+            .trim();
+          if (!textoP) continue;
 
-			  const ehCab =
-				pIdx === 0 && /^(cap[íi]tulo|chapter|kapitel)\b/i.test(textoP);
+          const ehCab =
+            pIdx === 0 && /^(cap[íi]tulo|chapter|kapitel)\b/i.test(textoP);
 
-			  if (ehCab) {
-				doc.setFont("helvetica", "bold");
-				doc.setFontSize(15);
-				doc.setTextColor(180, 83, 9);
-			  } else {
-				doc.setFont("helvetica", "normal");
-				doc.setFontSize(11);
-				doc.setTextColor(31, 41, 55);
-			  }
+          if (ehCab) {
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(15);
+            doc.setTextColor(180, 83, 9);
+          } else {
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.setTextColor(31, 41, 55);
+          }
 
-			  const lh = ehCab ? lineHeightTitulo : lineHeightNormal;
-			  const linhas = doc.splitTextToSize(textoP, maxWidth);
+          const lh = ehCab ? lineHeightTitulo : lineHeightNormal;
+          const linhas = doc.splitTextToSize(textoP, maxWidth);
 
-			  for (const linha of linhas) {
-				if (y + lh > pageH - marginBottom) {
-				  doc.addPage();
-				  y = marginTop;
-				}
-				doc.text(linha, marginX, y);
-				y += lh;
-			  }
+          for (const linha of linhas) {
+            if (y + lh > pageH - marginBottom) {
+              doc.addPage();
+              y = marginTop;
+            }
+            doc.text(linha, marginX, y);
+            y += lh;
+          }
 
-			  // Espaço entre parágrafos
-			  y += ehCab ? 4 : 3.2;
-			}
-		  }
+          y += ehCab ? 4 : 3.2;
+        }
+      }
 
-		  doc.save(`${nomeBase}.pdf`);
-		  toast(`✅ Exportado .PDF (${capitulos.length} capítulos, ${doc.getNumberOfPages()} págs.)!`);
-		} catch (e) {
-		  console.error("[PDF]", e);
-		  toast("⚠️ Erro ao gerar PDF. Exportando .TXT de emergência...", 4500);
-		  await exportarHistoriaCompleta("txt");
-		}
-		return;
-	  }
-	}
-	
+      doc.save(`${nomeBase}.pdf`);
+      toast(`✅ Exportado .PDF (${capitulos.length} capítulos, ${doc.getNumberOfPages()} págs.)!`);
+    } catch (e) {
+      console.error("[PDF]", e);
+      toast("⚠️ Erro ao gerar PDF. Exportando .TXT de emergência...", 4500);
+      await exportarHistoriaCompleta("txt");
+    }
+    return;
+  }
+}
 
 function extrairTextoDeHtmlImportado(htmlBruto) {
   const parser = new DOMParser();
@@ -2739,6 +3092,7 @@ document.addEventListener("keydown", (e)=>{
       reverterUltimaAutoCorrecao();
       return;
     }
+    if (imagemSelecionada){ deselecionarImagem(); e.preventDefault(); return; }
     if ($("modalImagem").classList.contains("ativo")){ fecharModalImagem(); e.preventDefault(); return; }
     if ($("modalRecuperacao").classList.contains("ativo")){ fecharModalRecuperacao(); e.preventDefault(); return; }
     if ($("modalAtalhos").classList.contains("ativo")){ fecharModalAtalhos(); e.preventDefault(); return; }
@@ -2808,8 +3162,12 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   });
   document.addEventListener("mousedown", e=>{
     if (!$("popupDeteccao").contains(e.target) && e.target !== editor && !editor.contains(e.target)) fecharPopup();
+    if ($("imageToolbar") && !$("imageToolbar").contains(e.target) && !(e.target && e.target.tagName === "IMG" && editor.contains(e.target))) {
+      deselecionarImagem();
+    }
   });
 
+  configurarEventosImagemEditor();
   configurarEncadeamentoContinuo();
   setupAvatarClick();
   setupPopupImagemClick();
@@ -2869,6 +3227,9 @@ function extrairHtmlSemBusca(container) {
     while (m.firstChild) parent.insertBefore(m.firstChild, m);
     parent.removeChild(m);
   });
+  clone.querySelectorAll("img.img-selecionada").forEach(img => {
+    img.classList.remove("img-selecionada");
+  });
   return clone.innerHTML || "";
 }
 
@@ -2880,11 +3241,12 @@ function salvarCapituloAtualNaMemoria() {
     const cap = projetoLivro.capitulos[capituloAtual];
     if (!cap) return;
     const htmlAtual = extrairHtmlSemBusca(editor);
+    const temImagem = htmlAtual.includes("<img");
     const textoAtual = htmlAtual.replace(/<[^>]+>/g, "").replace(/&nbsp;/g," ").trim();
     const htmlAntigo = cap.conteudo_xhtml || "";
     const textoAntigo = htmlAntigo.replace(/<[^>]+>/g, "").replace(/&nbsp;/g," ").trim();
 
-    if (textoAtual.length === 0 && textoAntigo.length > 0) {
+    if (textoAtual.length === 0 && !temImagem && textoAntigo.length > 0) {
       console.warn("[SAVE] Editor vazio mas memória tem conteúdo — preservando.");
       return;
     }
@@ -2894,9 +3256,10 @@ function salvarCapituloAtualNaMemoria() {
       const blocos = extrairBlocosCapitulosDoEditor();
       for (const [capId, html] of Object.entries(blocos)) {
         if (!projetoLivro.capitulos[capId]) continue;
+        const temImagem = html.includes("<img");
         const textoNovo = html.replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").trim();
         const textoVelho = (projetoLivro.capitulos[capId].conteudo_xhtml || "").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").trim();
-        if (textoNovo.length === 0 && textoVelho.length > 0) {
+        if (textoNovo.length === 0 && !temImagem && textoVelho.length > 0) {
           console.warn(`[SAVE] Bloco ${capId} vazio no DOM — preservando.`);
           continue;
         }
@@ -3022,7 +3385,12 @@ function detectarPopupAuto(){
   }
 }
 
-function lookupCliqueDuplo(){
+function lookupCliqueDuplo(e){
+  if (e && e.target && e.target.tagName === "IMG") {
+    fecharPopup();
+    selecionarImagemNoEditor(e.target);
+    return;
+  }
   if (!$("togglePopupAuto")?.checked || abaAtual !== "editor") return;
   const sel = window.getSelection();
   let palavra = (sel ? sel.toString() : "").trim();
