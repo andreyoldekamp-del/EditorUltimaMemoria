@@ -29,6 +29,8 @@
   .unified-controls label.chk-inline{font-size:10px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;color:var(--text-main);background:var(--bg-card);border:1px solid var(--border-neon);padding:3px 6px;border-radius:4px;min-height:26px;white-space:nowrap;}
   .btn-github{background:#24292e !important;border-color:#f3f4f6 !important;color:#fff !important;}
   .btn-github:hover{background:#000 !important;}
+  .btn-novo-livro{background:linear-gradient(135deg,#0891b2,#7e22ce) !important;border-color:#38bdf8 !important;color:#fff !important;}
+  .btn-novo-livro:hover{filter:brightness(1.15);}
   .export-dropdown-wrap{position:relative;display:inline-flex;}
   .export-menu{position:absolute;top:100%;left:0;margin-top:4px;background:var(--bg-panel);border:1px solid var(--accent-cyan);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,0.9);display:none;flex-direction:column;min-width:165px;z-index:9999;overflow:hidden;}
   .export-menu.ativo{display:flex;}
@@ -49,7 +51,7 @@
   .btn-danger{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}
   .btn-purple{background:var(--accent-purple)!important;border-color:var(--accent-purple)!important;color:#fff!important}
   .btn-warn{background:var(--warn)!important;border-color:var(--warn)!important;color:#111!important}
-  input[type=text]{font-family:inherit;font-size:13px;border-radius:4px;outline:none}
+  input[type=text],textarea.campo-novo-livro{font-family:inherit;font-size:13px;border-radius:4px;outline:none}
   .main-container{display:flex;flex:1;overflow:hidden;position:relative;width:100%;height:calc(100vh - 85px);height:calc(100dvh - 85px);}
   aside.sidebar{width:260px;min-width:180px;max-width:60vw;height:100%;background:var(--bg-panel);border-right:1px solid var(--border-neon);display:flex;flex-direction:column;flex-shrink:0;resize:horizontal;overflow:hidden;}
   .sidebar-header{padding:10px;font-weight:bold;border-bottom:1px solid var(--border-neon);font-size:12px;color:var(--accent-cyan);background:var(--bg-card);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;}
@@ -137,10 +139,23 @@
   .area-edit{background:var(--bg-base);border:1px solid var(--border-neon);padding:10px;outline:none;width:100%}
   .rotulo{font-size:11px;color:var(--accent-cyan);display:block;margin:12px 0 6px}
   #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--accent-cyan);color:var(--text-main);padding:10px 16px;border-radius:6px;font-size:12px;z-index:10000;display:none;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,0.85);}
-  #modalAtalhos, #modalRecuperacao{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:10001;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
-  #modalAtalhos.ativo, #modalRecuperacao.ativo{display:flex}
+  #modalAtalhos, #modalRecuperacao, #modalNovoLivro{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:10001;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+  #modalAtalhos.ativo, #modalRecuperacao.ativo, #modalNovoLivro.ativo{display:flex}
   .modal-conteudo{background:var(--bg-panel);border:2px solid var(--accent-purple);border-radius:12px;max-width:760px;width:100%;max-height:86vh;overflow-y:auto;padding:24px;box-shadow:0 0 60px rgba(168,85,247,0.4);position:relative;}
+  .modal-novo-livro-box{max-width:540px;border-color:var(--accent-cyan);box-shadow:0 0 60px rgba(6,182,212,0.35);}
+  .novo-livro-campo-grupo{margin-bottom:14px;}
+  .novo-livro-campo-grupo label{display:block;font-size:11px;color:var(--accent-cyan);font-weight:bold;margin-bottom:6px;letter-spacing:0.5px;}
+  .novo-livro-campo-grupo input[type=text],
+  .novo-livro-campo-grupo textarea{width:100%;padding:10px;background:var(--bg-base);color:#fff;border:1px solid var(--border-neon);border-radius:6px;font-family:'Comfortaa',cursive,sans-serif;font-size:13px;}
+  .novo-livro-campo-grupo input[type=text]:focus,
+  .novo-livro-campo-grupo textarea:focus{border-color:var(--accent-cyan);outline:none;}
+  .novo-livro-campo-grupo textarea{min-height:95px;resize:vertical;line-height:1.5;}
+  .novo-livro-img-box{width:100%;max-height:190px;min-height:110px;background:var(--bg-base);border:1px dashed var(--accent-cyan);border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:8px;position:relative;}
+  .novo-livro-img-box img{max-width:100%;max-height:190px;object-fit:contain;display:none;}
+  .novo-livro-img-placeholder{font-size:11px;color:var(--text-muted);padding:12px;text-align:center;}
+  .novo-livro-acoes{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap;}
   .modal-titulo{font-size:18px;color:var(--accent-purple);letter-spacing:1.5px;text-align:center;margin-bottom:6px;text-shadow:0 0 10px rgba(168,85,247,0.6);}
+  .modal-novo-livro-box .modal-titulo{color:var(--accent-cyan);text-shadow:0 0 10px rgba(6,182,212,0.5);}
   .modal-subtitulo{font-size:11px;color:var(--text-muted);text-align:center;margin-bottom:16px;letter-spacing:0.5px}
   .atalho-categoria{font-size:12px;color:var(--accent-cyan);font-weight:bold;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px dashed var(--border-neon);letter-spacing:1px;}
   .atalho-linha{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-size:13px;border-radius:4px;margin-bottom:3px;}
@@ -204,6 +219,7 @@
   </div>
 
   <div class="unified-controls">
+    <button type="button" class="btn-novo-livro" onclick="abrirFluxoNovoLivro()" title="Limpar importações, abrir tela limpa e configurar novo livro">📖Novo Livro</button>
     <button type="button" onclick="mudarAba('editor')">✍️ Editor</button>
     <button type="button" onclick="mudarAba('personagens')">🎭 Elenco</button>
     <button type="button" onclick="mudarAba('dicionario')">📖 Dicionário</button>
@@ -213,7 +229,7 @@
     <button type="button" class="btn-github" onclick="abrirGitHubDireto()" title="Abrir repositório no GitHub">🐙 GitHub</button>
     <button type="button" onclick="configurarGitHub()">⚙️ Config</button>
     <button type="button" onclick="sincronizarTudo()">🔄 Puxar</button>
-    <button type="button" class="btn-save" onclick="salvarNoGitHub()">💾 Salvar</button>
+    <button type="button" class="btn-save" onclick="salvarNoGitHub(false, true)">💾 Salvar</button>
     <button type="button" class="btn-warn" onclick="forcarSalvamento()">⚡ Forçar</button>
     <button type="button" onclick="listarCommitsGitHub()">🕒 Versões</button>
     <select id="selectCommits" onchange="carregarVersaoSelecionada()" style="max-width:140px">
@@ -392,6 +408,43 @@
   </div>
 </div>
 
+<!-- MODAL NOVO LIVRO (TÍTULO, SINOPSE E IMAGEM ASSOCIADA) -->
+<div id="modalNovoLivro" onclick="if(event.target===this)fecharModalNovoLivro()">
+  <div class="modal-conteudo modal-novo-livro-box">
+    <button type="button" class="modal-fechar" onclick="fecharModalNovoLivro()">✕</button>
+    <div class="modal-titulo">📖 NOVO LIVRO</div>
+    <div class="modal-subtitulo">TELA LIMPA CONFIGURADA • DEFINA OS DADOS DA HISTÓRIA</div>
+
+    <div class="novo-livro-campo-grupo">
+      <label for="inputNovoLivroTitulo">TÍTULO</label>
+      <input type="text" id="inputNovoLivroTitulo" placeholder="Digite o título da história...">
+    </div>
+
+    <div class="novo-livro-campo-grupo">
+      <label for="inputNovoLivroSinopse">SINOPSE</label>
+      <textarea id="inputNovoLivroSinopse" placeholder="Escreva a sinopse da história..."></textarea>
+    </div>
+
+    <div class="novo-livro-campo-grupo">
+      <label for="inputNovoLivroImagem">IMAGEM ASSOCIADA À HISTÓRIA</label>
+      <input type="file" id="inputNovoLivroImagem" accept="image/*" style="display:none" onchange="processarImagemNovoLivro(event)">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" onclick="$('inputNovoLivroImagem').click()" style="min-height:32px;padding:6px 12px;font-size:11px;">🖼️ Escolher Imagem</button>
+        <button type="button" id="btnRemoverImagemNovoLivro" onclick="removerImagemNovoLivro()" style="min-height:32px;padding:6px 10px;font-size:11px;display:none;" class="btn-danger">🗑️ Remover Imagem</button>
+      </div>
+      <div class="novo-livro-img-box" id="boxPreviewNovoLivroImg">
+        <img id="previewNovoLivroImg" src="" alt="Imagem do livro">
+        <span class="novo-livro-img-placeholder" id="placeholderNovoLivroImg">Nenhuma imagem selecionada</span>
+      </div>
+    </div>
+
+    <div class="novo-livro-acoes">
+      <button type="button" onclick="fecharModalNovoLivro()">Cancelar</button>
+      <button type="button" class="btn-save" onclick="confirmarNovoLivro()">✅ Criar Livro</button>
+    </div>
+  </div>
+</div>
+
 <div id="popupDeteccao">
   <div class="popup-header" id="popupHeader">
     <span id="popupBadge" class="badge-tipo">TIPO</span>
@@ -430,8 +483,8 @@
     <div class="modal-titulo">⚡ PROTOCOLO SECRETO ⚡</div>
     <div class="modal-subtitulo">ATALHOS DO EDITOR DE ÚLTIMA MEMÓRIA</div>
     <div class="atalho-categoria">💾 SALVAMENTO &amp; NUVEM</div>
-    <div class="atalho-linha"><span>Salvar tudo na nuvem</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">S</span></span></div>
-    <div class="atalho-linha"><span>Forçar salvamento (local + nuvem)</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">F</span></span></div>
+    <div class="atalho-linha"><span>Salvar cópia oficial no GitHub</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">S</span></span></div>
+    <div class="atalho-linha"><span>Forçar backup local completo</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">F</span></span></div>
     <div class="atalho-linha"><span>Salvar só o dicionário</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">S</span></span></div>
     <div class="atalho-linha"><span>Puxar do GitHub</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">P</span></span></div>
     <div class="atalho-linha"><span>Exportar dicionário JSON</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">E</span></span></div>
@@ -483,7 +536,7 @@ if (window.pdfjsLib) {
 }
 
 let projetoLivro = {
-  metadados:{ titulo:"Última Memória", autor:"Autor" },
+  metadados:{ titulo:"Última Memória", autor:"Autor", sinopse:"", imagemUrl:"" },
   capitulos:{
     cap_1:{
       titulo:"Capítulo 1 - O Despertar",
@@ -493,7 +546,13 @@ let projetoLivro = {
   personagens:[
     { id:"char_teste", nome:"Teddy", papel:"Protagonista", caracteristicas:[], imagemUrl:"",
       biografia_xhtml:"<p>Jovem do Kentucky que questiona suas memórias.</p>" }
-  ]
+  ],
+  posicaoEdicao: {
+    capituloId: "cap_1",
+    scrollTop: 0,
+    blocoIndex: -1,
+    offset: 0
+  }
 };
 let dicionario = [];
 let indicePersonagens = new Map();
@@ -511,6 +570,9 @@ let ultimaAutoCorrecao = null;
 let imagemSelecionada = null;
 let imagemCopiadaMemoria = null;
 let modoSubstituirArquivoImg = false;
+
+// Estado temporário do modal Novo Livro
+let imagemTemporariaNovoLivro = "";
 
 let capituloAtual = "cap_1";
 let capitulosCarregadosNaTela = [];
@@ -647,6 +709,280 @@ function b64decode(b64){
   return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 }
 
+/* =========================================================
+   NOVO LIVRO (LIMPA IMPORTAÇÕES, TELA LIMPA, MODAL METADADOS)
+   ========================================================= */
+function abrirFluxoNovoLivro() {
+  try { salvarCapituloAtualNaMemoria(); } catch (_) {}
+  deselecionarImagem();
+  fecharPopup();
+  limparBuscaGlobal();
+
+  const novoIdCap = "cap_1";
+  projetoLivro = {
+    metadados: {
+      titulo: "",
+      autor: "",
+      sinopse: "",
+      imagemUrl: ""
+    },
+    capitulos: {
+      [novoIdCap]: {
+        titulo: "Capítulo 1",
+        conteudo_xhtml: `<p id="${novoIdCap}_p1" style="font-family:'Comfortaa',cursive,sans-serif;font-size:18px;color:#ffffff;line-height:1.5;margin-bottom:1em;"><br></p>`
+      }
+    },
+    personagens: [],
+    posicaoEdicao: {
+      capituloId: novoIdCap,
+      scrollTop: 0,
+      blocoIndex: 0,
+      offset: 0
+    }
+  };
+
+  capituloAtual = novoIdCap;
+  capitulosCarregadosNaTela = [novoIdCap];
+  characterSelecionadoId = null;
+  imagemTemporariaNovoLivro = "";
+
+  if ($("inputImportarHistoria")) $("inputImportarHistoria").value = "";
+  if ($("inputImagemEditor")) $("inputImagemEditor").value = "";
+  if ($("charImageInput")) $("charImageInput").value = "";
+
+  reconstruirIndices();
+  if (abaAtual !== "editor") {
+    mudarAba("editor");
+  } else {
+    renderizarListaCapitulos();
+    carregarCapituloNaTela(novoIdCap);
+  }
+
+  const editor = $("editorContent");
+  if (editor) editor.innerHTML = `<p id="${novoIdCap}_p1" style="font-family:'Comfortaa',cursive,sans-serif;font-size:18px;color:#ffffff;line-height:1.5;margin-bottom:1em;"><br></p>`;
+
+  marcarProjetoAlterado();
+  dbSet("projeto", {
+    dados: projetoLivro,
+    atualizadoEm: projetoAtualizadoEm,
+    capituloAtual,
+    posicaoEdicao: projetoLivro.posicaoEdicao
+  });
+
+  if ($("inputNovoLivroTitulo")) $("inputNovoLivroTitulo").value = "";
+  if ($("inputNovoLivroSinopse")) $("inputNovoLivroSinopse").value = "";
+  if ($("inputNovoLivroImagem")) $("inputNovoLivroImagem").value = "";
+  atualizarPreviewNovoLivroImagem("");
+
+  $("modalNovoLivro").classList.add("ativo");
+  setTimeout(() => {
+    const inpTit = $("inputNovoLivroTitulo");
+    if (inpTit) inpTit.focus();
+  }, 60);
+  toast("📖 Tela limpa pronta. Preencha Título, Sinopse e Imagem.");
+}
+
+function fecharModalNovoLivro() {
+  const modal = $("modalNovoLivro");
+  if (modal) modal.classList.remove("ativo");
+}
+
+function atualizarPreviewNovoLivroImagem(src) {
+  const img = $("previewNovoLivroImg");
+  const ph = $("placeholderNovoLivroImg");
+  const btnRem = $("btnRemoverImagemNovoLivro");
+  if (!img || !ph) return;
+  if (src) {
+    img.src = src;
+    img.style.display = "block";
+    ph.style.display = "none";
+    if (btnRem) btnRem.style.display = "inline-flex";
+  } else {
+    img.src = "";
+    img.style.display = "none";
+    ph.style.display = "block";
+    if (btnRem) btnRem.style.display = "none";
+  }
+}
+
+function processarImagemNovoLivro(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  event.target.value = "";
+  const reader = new FileReader();
+  reader.onload = () => {
+    imagemTemporariaNovoLivro = reader.result || "";
+    atualizarPreviewNovoLivroImagem(imagemTemporariaNovoLivro);
+  };
+  reader.readAsDataURL(file);
+}
+
+function removerImagemNovoLivro() {
+  imagemTemporariaNovoLivro = "";
+  if ($("inputNovoLivroImagem")) $("inputNovoLivroImagem").value = "";
+  atualizarPreviewNovoLivroImagem("");
+}
+
+function confirmarNovoLivro() {
+  const tituloRaw = ($("inputNovoLivroTitulo")?.value || "").trim();
+  const sinopseRaw = ($("inputNovoLivroSinopse")?.value || "").trim();
+  const tituloFinal = tituloRaw || "Novo Livro";
+
+  projetoLivro.metadados = {
+    titulo: tituloFinal,
+    autor: projetoLivro.metadados?.autor || "Autor",
+    sinopse: sinopseRaw,
+    imagemUrl: imagemTemporariaNovoLivro || ""
+  };
+
+  const capId = capituloAtual || Object.keys(projetoLivro.capitulos)[0] || "cap_1";
+  if (!projetoLivro.capitulos[capId]) {
+    projetoLivro.capitulos[capId] = {
+      titulo: "Capítulo 1",
+      conteudo_xhtml: `<p id="${capId}_p1" style="font-family:'Comfortaa',cursive,sans-serif;font-size:18px;color:#ffffff;line-height:1.5;margin-bottom:1em;"><br></p>`
+    };
+  }
+
+  const partesHtml = [];
+  partesHtml.push(`<p id="${capId}_p1" style="font-family:'Comfortaa',cursive,sans-serif;font-size:22px;color:#ebac54;font-weight:bold;line-height:1.3;margin-bottom:1em;">${esc(tituloFinal)}</p>`);
+  if (imagemTemporariaNovoLivro) {
+    partesHtml.push(`<p id="${capId}_capa" style="margin-bottom:1em;text-align:center;"><img src="${imagemTemporariaNovoLivro}" alt="${esc(tituloFinal)}" style="width:50%;height:auto;display:block;margin-left:auto;margin-right:auto;border-radius:4px;"></p>`);
+  }
+  partesHtml.push(`<p id="${capId}_p2" style="font-family:'Comfortaa',cursive,sans-serif;font-size:18px;color:#ffffff;line-height:1.5;margin-bottom:1em;"><br></p>`);
+
+  projetoLivro.capitulos[capId].conteudo_xhtml = partesHtml.join("");
+  projetoLivro.posicaoEdicao = {
+    capituloId: capId,
+    scrollTop: 0,
+    blocoIndex: partesHtml.length - 1,
+    offset: 0
+  };
+
+  fecharModalNovoLivro();
+  carregarCapituloNaTela(capId);
+  marcarProjetoAlterado();
+  dbSet("projeto", {
+    dados: projetoLivro,
+    atualizadoEm: projetoAtualizadoEm,
+    capituloAtual: capId,
+    posicaoEdicao: projetoLivro.posicaoEdicao
+  });
+
+  const editor = $("editorContent");
+  if (editor) {
+    editor.focus();
+    const ultimo = editor.lastElementChild;
+    if (ultimo) {
+      const sel = window.getSelection();
+      const r = document.createRange();
+      r.setStart(ultimo, 0);
+      r.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+  }
+
+  badge(`📖 ${tituloFinal}`, "var(--accent-cyan)");
+  toast(`✅ Livro "${tituloFinal}" criado (backup local salvo)!`);
+}
+
+/* =========================================================
+   POSIÇÃO DE EDIÇÃO (ÚLTIMA PÁGINA / ÚLTIMA LINHA EDITADA)
+   ========================================================= */
+function capturarPosicaoEdicaoAtual() {
+  const area = $("editorArea");
+  const editor = $("editorContent");
+  const capAtivo = capitulosCarregadosNaTela[capitulosCarregadosNaTela.length - 1] || capituloAtual;
+  const scrollTop = area ? area.scrollTop : 0;
+
+  let blocoIndex = -1;
+  let offset = 0;
+
+  if (editor) {
+    const blocos = Array.from(editor.children).filter(el => !el.classList.contains("cap-divider"));
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      let node = sel.anchorNode;
+      while (node && node.parentNode !== editor) node = node.parentNode;
+      if (node) {
+        blocoIndex = blocos.indexOf(node);
+      }
+      if (sel.anchorNode.nodeType === Node.TEXT_NODE) {
+        offset = sel.anchorOffset || 0;
+      }
+    }
+    if (blocoIndex < 0 && blocos.length > 0) {
+      blocoIndex = blocos.length - 1;
+      const ultimoTxt = blocos[blocoIndex].textContent || "";
+      offset = ultimoTxt.length;
+    }
+  }
+
+  const pos = {
+    capituloId: capAtivo,
+    scrollTop,
+    blocoIndex,
+    offset
+  };
+  projetoLivro.posicaoEdicao = pos;
+  return pos;
+}
+
+function posicionarNaUltimaPaginaELinhaEditada(pos) {
+  const area = $("editorArea");
+  const editor = $("editorContent");
+  if (!editor) return;
+
+  const ids = obterIdsCapitulosOrdenados();
+  const alvoCapId = (pos && pos.capituloId && projetoLivro.capitulos[pos.capituloId])
+    ? pos.capituloId
+    : (ids[ids.length - 1] || capituloAtual);
+
+  if (alvoCapId && alvoCapId !== capituloAtual) {
+    carregarCapituloNaTela(alvoCapId);
+  }
+
+  requestAnimationFrame(() => {
+    const blocos = Array.from(editor.children).filter(el => !el.classList.contains("cap-divider"));
+    const idxAlvo = (pos && typeof pos.blocoIndex === "number" && pos.blocoIndex >= 0 && pos.blocoIndex < blocos.length)
+      ? pos.blocoIndex
+      : (blocos.length > 0 ? blocos.length - 1 : -1);
+
+    if (idxAlvo >= 0) {
+      const bloco = blocos[idxAlvo];
+      const walker = document.createTreeWalker(bloco, NodeFilter.SHOW_TEXT);
+      let ultimoTexto = null;
+      let cur;
+      while ((cur = walker.nextNode())) ultimoTexto = cur;
+
+      try {
+        const sel = window.getSelection();
+        const r = document.createRange();
+        if (ultimoTexto) {
+          const off = (pos && typeof pos.offset === "number")
+            ? Math.max(0, Math.min(pos.offset, ultimoTexto.nodeValue.length))
+            : ultimoTexto.nodeValue.length;
+          r.setStart(ultimoTexto, off);
+        } else {
+          r.setStart(bloco, bloco.childNodes.length);
+        }
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      } catch (_) {}
+    }
+
+    if (area) {
+      bloqueioAutoScroll = agora() + 1000;
+      if (pos && typeof pos.scrollTop === "number" && pos.scrollTop > 0) {
+        area.scrollTop = Math.min(pos.scrollTop, area.scrollHeight);
+      } else {
+        area.scrollTop = area.scrollHeight;
+      }
+    }
+  });
+}
+
 function abrirGitHubDireto() {
   const repo = localStorage.getItem("gh_repo") || REPO_PADRAO;
   if (!repo || !repo.includes("/")) {
@@ -739,7 +1075,7 @@ function alinharImagem(modo) {
 
   const img = imagemSelecionada;
   img.style.display = "block";
-  img.style.float = ""; // limpa float antigo
+  img.style.float = "";
 
   if (modo === "left") {
     img.style.marginLeft = "0";
@@ -752,7 +1088,6 @@ function alinharImagem(modo) {
     img.style.marginRight = "0";
   }
 
-  // Se a imagem estiver dentro de um <p>, alinha o parágrafo também
   const pai = img.parentElement;
   if (pai && pai.tagName === "P") {
     pai.style.textAlign = modo === "left" ? "left" : modo === "right" ? "right" : "center";
@@ -917,9 +1252,10 @@ function configurarEventosImagemEditor() {
     } else if (!e.target.closest("#imageToolbar")) {
       deselecionarImagem();
     }
+    capturarPosicaoEdicaoAtual();
+    gravarCacheProjeto();
   });
 
-  // Intercepta duplo clique em imagem ANTES do lookup de dicionário
   editor.addEventListener("dblclick", (e) => {
     if (e.target && e.target.tagName === "IMG") {
       e.preventDefault();
@@ -929,7 +1265,6 @@ function configurarEventosImagemEditor() {
     }
   }, true);
 
-  // Colar imagem diretamente com Ctrl+V
   editor.addEventListener("paste", (e) => {
     const items = e.clipboardData?.items;
     if (!items) return;
@@ -949,6 +1284,8 @@ function configurarEventosImagemEditor() {
   if (area) {
     area.addEventListener("scroll", () => {
       if (imagemSelecionada) posicionarBarraImagem(imagemSelecionada);
+      capturarPosicaoEdicaoAtual();
+      gravarCacheProjeto();
     });
   }
   window.addEventListener("resize", () => {
@@ -1743,7 +2080,7 @@ function criarNovoTermo(palavraInicial = "") {
   reconstruirIndices();
   gravarCacheDicionario();
   renderizarListaTermos();
-  toast("📖 Novo termo criado!");
+  toast("📖 Novo termo criado (backup local salvo)!");
 }
 
 function atualizarTermoAtual() {
@@ -1768,7 +2105,7 @@ function deletarTermoAtual() {
   reconstruirIndices();
   gravarCacheDicionario();
   renderizarListaTermos();
-  toast("🗑️ Termo excluído.");
+  toast("🗑️ Termo excluído (backup local salvo).");
 }
 
 function popupAdicionar() {
@@ -2052,9 +2389,10 @@ async function exportarHistoriaCompleta(formato) {
 
   if (formato === "json") {
     const payload = {
-      metadados: projetoLivro.metadados || { titulo: "Última Memória", autor: "Autor" },
+      metadados: projetoLivro.metadados || { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "" },
       capitulos: projetoLivro.capitulos || {},
       personagens: projetoLivro.personagens || [],
+      posicaoEdicao: projetoLivro.posicaoEdicao || null,
       atualizadoEm: agora()
     };
     baixarBlobArquivo(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }), `${nomeBase}_${agora()}.json`);
@@ -2337,7 +2675,7 @@ async function importarHistoriaArquivo(event) {
       reconstruirIndices();
       renderizarListaCapitulos();
       carregarCapituloNaTela(capituloAtual);
-      await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
+      await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
       toast(`✅ Backup JSON restaurado (${total} capítulos)!`);
       return;
     }
@@ -2366,7 +2704,7 @@ async function importarHistoriaArquivo(event) {
     );
     if (substituir) {
       projetoLivro.capitulos = capitulosImportados;
-      if (!projetoLivro.metadados) projetoLivro.metadados = { titulo: nomeSemExt, autor: "Autor" };
+      if (!projetoLivro.metadados) projetoLivro.metadados = { titulo: nomeSemExt, autor: "Autor", sinopse: "", imagemUrl: "" };
       else if (!projetoLivro.metadados.titulo || projetoLivro.metadados.titulo === "Última Memória") projetoLivro.metadados.titulo = nomeSemExt;
     } else Object.assign(projetoLivro.capitulos, capitulosImportados);
 
@@ -2375,15 +2713,8 @@ async function importarHistoriaArquivo(event) {
     marcarProjetoAlterado();
     renderizarListaCapitulos();
     carregarCapituloNaTela(capituloAtual);
-    await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
-    toast(`✅ ${idsImportados.length} capítulo(s) importado(s)!`);
-
-    if (localStorage.getItem("gh_token")) {
-      const enviarAgora = confirm(
-        `☁️ Salvar esta história importada (${idsImportados.length} capítulos) no GitHub agora?`
-      );
-      if (enviarAgora) await salvarNoGitHub();
-    }
+    await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
+    toast(`✅ ${idsImportados.length} capítulo(s) importado(s) nos backups locais! Clique em 💾 Salvar para enviar ao GitHub.`);
   } catch (err) {
     console.error(err);
     toast("❌ Erro ao importar: " + err.message, 4500);
@@ -2657,12 +2988,13 @@ function atualizarTextoStatusPasta() {
 }
 
 const gravarCacheProjeto = debounce(async ()=>{
-  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
+  const pos = capturarPosicaoEdicaoAtual();
+  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, posicaoEdicao: pos });
   if (agora() - ultimoSnapshotAutomaticoTs > 25000) {
     ultimoSnapshotAutomaticoTs = agora();
     await criarBackupRapido("auto_edicao");
   }
-  badge(`💾 local+bk ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
+  badge(`💾 backup local ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
 }, 600);
 const gravarCacheDicionario = debounce(async ()=>{ await salvarDicionarioNaPastaInterna(); }, 900);
 
@@ -2960,9 +3292,20 @@ function detectarEasterEggsTexto() {
   if (node.nodeType === Node.TEXT_NODE) {
     const textoAntes = node.textContent.substring(0, range.startOffset).replace(/\u00A0/g, " ").toLowerCase();
     const cmdProximo = SEGREDO_PROXIMO_LISTA.find(s => textoAntes.endsWith(s));
-    if (cmdProximo) { limparComandoTexto(node, range, sel, cmdProximo.length); toast("📖 Novo capítulo + save..."); criarNovoCapitulo(); salvarNoGitHub(); return; }
+    if (cmdProximo) {
+      limparComandoTexto(node, range, sel, cmdProximo.length);
+      criarBackupRapido("comando_proximo_cap");
+      toast("📖 Novo capítulo criado (backup local salvo; GitHub só em Salvar).");
+      criarNovoCapitulo();
+      return;
+    }
     const cmdSalvar = SEGREDO_SALVAR_LISTA.find(s => textoAntes.endsWith(s));
-    if (cmdSalvar) { limparComandoTexto(node, range, sel, cmdSalvar.length); toast("💾 Salvamento secreto!"); salvarNoGitHub(); return; }
+    if (cmdSalvar) {
+      limparComandoTexto(node, range, sel, cmdSalvar.length);
+      criarBackupRapido("comando_texto");
+      toast("💾 Backup local atualizado (GitHub só é alterado ao clicar em Salvar).");
+      return;
+    }
   }
 }
 
@@ -3099,6 +3442,7 @@ function aplicarFonteConfortaa() {
 
 document.addEventListener("keydown", (e)=>{
   if (e.key === "Escape"){
+    if ($("modalNovoLivro").classList.contains("ativo")){ fecharModalNovoLivro(); e.preventDefault(); return; }
     if (ultimaAutoCorrecao && $("popupDeteccao").style.display === "block"){
       e.preventDefault();
       reverterUltimaAutoCorrecao();
@@ -3118,7 +3462,7 @@ document.addEventListener("keydown", (e)=>{
   const shift = e.shiftKey;
   const key = e.key.toLowerCase();
 
-  if (ctrl && !shift && key === "s"){ e.preventDefault(); salvarNoGitHub(); return; }
+  if (ctrl && !shift && key === "s"){ e.preventDefault(); salvarNoGitHub(false, true); return; }
   if (ctrl && shift && key === "s"){ e.preventDefault(); salvarDicionarioGitHub(true); return; }
   if (ctrl && !shift && key === "p"){ e.preventDefault(); sincronizarTudo(); return; }
   if (ctrl && !shift && key === "e"){ e.preventDefault(); exportarDicionarioJson(); return; }
@@ -3150,9 +3494,12 @@ document.addEventListener("keydown", (e)=>{
 window.addEventListener("beforeunload", () => {
   try { salvarCapituloAtualNaMemoria(); } catch(_){}
   try {
+    const pos = capturarPosicaoEdicaoAtual();
     const serial = JSON.stringify({
       dados: projetoLivro,
       atualizadoEm: agora(),
+      capituloAtual,
+      posicaoEdicao: pos,
       motivo: "beforeunload",
       stats: contarEstatisticasProjeto(projetoLivro)
     });
@@ -3169,7 +3516,10 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   editor.addEventListener("click", detectarCapituloAtivoPorCursor);
   editor.addEventListener("keyup", e=>{
     if (["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key)) {
-      detectarPopupAuto(); detectarCapituloAtivoPorCursor();
+      detectarPopupAuto();
+      detectarCapituloAtivoPorCursor();
+      capturarPosicaoEdicaoAtual();
+      gravarCacheProjeto();
     }
   });
   document.addEventListener("mousedown", e=>{
@@ -3185,12 +3535,37 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   setupPopupImagemClick();
 
   let veioDoCache = false;
+  let posicaoRestaurar = null;
+
   const cacheProj = await dbGet("projeto");
   if (cacheProj && cacheProj.dados && cacheProj.dados.capitulos) {
     projetoLivro = cacheProj.dados;
     projetoAtualizadoEm = cacheProj.atualizadoEm || 0;
-    if (cacheProj.capituloAtual && projetoLivro.capitulos[cacheProj.capituloAtual]) capituloAtual = cacheProj.capituloAtual;
+    posicaoRestaurar = cacheProj.posicaoEdicao || projetoLivro.posicaoEdicao || null;
+    if (posicaoRestaurar?.capituloId && projetoLivro.capitulos[posicaoRestaurar.capituloId]) {
+      capituloAtual = posicaoRestaurar.capituloId;
+    } else if (cacheProj.capituloAtual && projetoLivro.capitulos[cacheProj.capituloAtual]) {
+      capituloAtual = cacheProj.capituloAtual;
+    }
     veioDoCache = true;
+  } else {
+    try {
+      const rawLs = localStorage.getItem("graphzo_espelho_rapido");
+      if (rawLs) {
+        const parsedLs = JSON.parse(rawLs);
+        if (parsedLs?.dados?.capitulos) {
+          projetoLivro = parsedLs.dados;
+          projetoAtualizadoEm = parsedLs.atualizadoEm || 0;
+          posicaoRestaurar = parsedLs.posicaoEdicao || projetoLivro.posicaoEdicao || null;
+          if (posicaoRestaurar?.capituloId && projetoLivro.capitulos[posicaoRestaurar.capituloId]) {
+            capituloAtual = posicaoRestaurar.capituloId;
+          } else if (parsedLs.capituloAtual && projetoLivro.capitulos[parsedLs.capituloAtual]) {
+            capituloAtual = parsedLs.capituloAtual;
+          }
+          veioDoCache = true;
+        }
+      }
+    } catch (_) {}
   }
 
   const dicEncontrado = await carregarDicionarioDaPastaInterna();
@@ -3200,29 +3575,39 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   if (!projetoLivro.capitulos || !Object.keys(projetoLivro.capitulos).length){
     projetoLivro.capitulos = { cap_1:{ titulo:"Capítulo 1", conteudo_xhtml:`<p id="cap_1_p1" style="font-family:'Comfortaa',cursive,sans-serif;font-size:16px;color:#ebac54;font-weight:bold;">Capítulo 1</p><p id="cap_1_p2" style="font-family:'Comfortaa',cursive,sans-serif;font-size:14px;color:#ffffff;line-height:1.0;margin-bottom:1em;">Novo capítulo</p>` } };
   }
-  if (!projetoLivro.capitulos[capituloAtual]) capituloAtual = obterIdsCapitulosOrdenados()[0];
+  const ordenados = obterIdsCapitulosOrdenados();
+  if (!projetoLivro.capitulos[capituloAtual]) {
+    capituloAtual = ordenados[ordenados.length - 1] || ordenados[0];
+  }
 
   reconstruirIndices();
   atualizarStatusDic();
   renderizarListaCapitulos();
   carregarCapituloNaTela(capituloAtual);
+  posicionarNaUltimaPaginaELinhaEditada(posicaoRestaurar || projetoLivro.posicaoEdicao || {
+    capituloId: capituloAtual,
+    scrollTop: Number.MAX_SAFE_INTEGER,
+    blocoIndex: -1,
+    offset: 0
+  });
 
   if (veioDoCache) {
     const totalCaps = Object.keys(projetoLivro.capitulos).length;
-    badge(`💾 Cache local (${totalCaps} cap.)`, "var(--accent-cyan)");
+    badge(`💾 Backup local (${totalCaps} cap.)`, "var(--accent-cyan)");
     setTimeout(async ()=>{
       if (localStorage.getItem("gh_token")) {
         try { await listarCommitsGitHub(true); } catch(_) {}
       }
     }, 600);
   } else if (localStorage.getItem("gh_token")) {
-    try { await sincronizarTudo(true); await listarCommitsGitHub(true); } catch(_) {}
+    try { await listarCommitsGitHub(true); } catch(_) {}
   }
 });
 
 function aoDigitar(){
   ultimaDigitacao = agora();
   try { salvarCapituloAtualNaMemoria(); } catch(e){ console.warn("save cap:", e); }
+  try { capturarPosicaoEdicaoAtual(); } catch(_){}
   try { atualizarTituloDeb(); } catch(e){ console.warn("titulo:", e); }
   try { atualizarContadorDeb(); } catch(e){ console.warn("contador:", e); }
   try { detectarPopupAuto(); } catch(e){ console.warn("popup:", e); }
@@ -3280,6 +3665,7 @@ function salvarCapituloAtualNaMemoria() {
     } catch(e) { console.warn("save blocos:", e); }
   }
 
+  capturarPosicaoEdicaoAtual();
   marcarProjetoAlterado();
 }
 
@@ -3639,7 +4025,7 @@ async function carregarVersaoSelecionada(shaExplicito = null) {
     const ordenados = obterIdsCapitulosOrdenados();
     capituloAtual = ordenados[0];
 
-    await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
+    await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
     await criarBackupRapido("pos_restore_" + sha.slice(0,7));
     reconstruirIndices();
     renderizarListaCapitulos();
@@ -3818,7 +4204,7 @@ async function restaurarBackupVisual(idx) {
   projetoAtualizadoEm = agora();
   capituloAtual = obterIdsCapitulosOrdenados()[0];
 
-  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
+  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
   reconstruirIndices();
   renderizarListaCapitulos();
   carregarCapituloNaTela(capituloAtual);
@@ -3861,7 +4247,7 @@ async function sincronizarTudo(silencioso = false) {
           if (!projetoLivro.capitulos[capituloAtual]) {
             capituloAtual = obterIdsCapitulosOrdenados()[0];
           }
-          await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual });
+          await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
           reconstruirIndices();
           renderizarListaCapitulos();
           carregarCapituloNaTela(capituloAtual);
@@ -3898,7 +4284,12 @@ async function sincronizarTudo(silencioso = false) {
   }
 }
 
-async function salvarNoGitHub(silencioso = false) {
+async function salvarNoGitHub(silencioso = false, explicito = false) {
+  if (!explicito) {
+    console.warn("[SAVE] Bloqueado: salvamento no GitHub só ocorre ao clicar em Salvar.");
+    return false;
+  }
+
   try { salvarCapituloAtualNaMemoria(); } catch(e){ console.warn(e); }
 
   const stats = contarEstatisticasProjeto(projetoLivro);
@@ -3908,7 +4299,7 @@ async function salvarNoGitHub(silencioso = false) {
   }
 
   await criarBackupRapido("pre_github");
-  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: agora(), capituloAtual });
+  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: agora(), capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
 
   try {
     const ultimo = await dbGet("ultimo_payload_github");
@@ -3933,7 +4324,7 @@ async function salvarNoGitHub(silencioso = false) {
   }
 
   try {
-    if (!silencioso) toast("☁️ Enviando ao GitHub...");
+    if (!silencioso) toast("☁️ Enviando cópia oficial ao GitHub...");
 
     let shaAtual = null;
     try {
@@ -3942,9 +4333,10 @@ async function salvarNoGitHub(silencioso = false) {
     } catch(_){}
 
     const payloadObj = {
-      metadados: projetoLivro.metadados || { titulo: "Última Memória", autor: "Autor" },
+      metadados: projetoLivro.metadados || { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "" },
       capitulos: projetoLivro.capitulos,
       personagens: projetoLivro.personagens || [],
+      posicaoEdicao: projetoLivro.posicaoEdicao || null,
       atualizadoEm: agora()
     };
     const jsonString = JSON.stringify(payloadObj);
@@ -3953,7 +4345,7 @@ async function salvarNoGitHub(silencioso = false) {
     const resp = await apiGitHub(`contents/${ARQ_HISTORIA}`, {
       method: "PUT",
       body: JSON.stringify({
-        message: `💾 Atualização ${new Date().toLocaleString("pt-BR")} (${stats.comTexto} cap.)`,
+        message: `💾 Cópia oficial ${new Date().toLocaleString("pt-BR")} (${stats.comTexto} cap.)`,
         content: payloadB64,
         ...(shaAtual ? { sha: shaAtual } : {})
       })
@@ -3988,8 +4380,8 @@ async function salvarNoGitHub(silencioso = false) {
     });
 
     histPendente = false;
-    badge(`☁️ ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} (${stats.comTexto} cap.)`, "var(--success)");
-    if (!silencioso) toast(`✅ Salvo e verificado no GitHub (${stats.comTexto} capítulos)!`, 4000);
+    badge(`☁️ Oficial ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})} (${stats.comTexto} cap.)`, "var(--success)");
+    if (!silencioso) toast(`✅ Cópia oficial salva e verificada no GitHub (${stats.comTexto} capítulos)!`, 4000);
     return true;
   } catch(e) {
     console.error("[salvar]", e);
@@ -3999,21 +4391,18 @@ async function salvarNoGitHub(silencioso = false) {
 }
 
 async function forcarSalvamento() {
-  toast("⚡ Forçando salvamento + backup rápido...");
+  toast("⚡ Salvando backups locais (GitHub só é alterado ao clicar em Salvar)...");
   try {
     salvarCapituloAtualNaMemoria();
     await criarBackupRapido("forcar_salvamento");
-    await dbSet("projeto", { dados: projetoLivro, atualizadoEm: agora(), capituloAtual });
+    await dbSet("projeto", { dados: projetoLivro, atualizadoEm: agora(), capituloAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
     await salvarDicionarioNaPastaInterna();
-    badge("💾 Local+Backup OK", "var(--warn)");
-  } catch(e){ console.error("Falha local:", e); }
-
-  try {
-    if (!localStorage.getItem("gh_token")) { toast("💾 Salvo local + backup. Configure GitHub para nuvem.", 4000); return; }
-    const ok = await salvarNoGitHub(true);
-    if (ok !== false) toast("✅ Salvo + Verificado (Local + Backup + GitHub)!");
-    else toast("⚠️ GitHub falhou. Dados e backup salvos LOCALMENTE.", 4500);
-  } catch(e) { toast("⚠️ Nuvem falhou. Backup local preservado: " + e.message, 5000); }
+    badge("💾 Backups locais OK", "var(--warn)");
+    toast("✅ Backups locais salvos com sucesso!");
+  } catch(e){
+    console.error("Falha local:", e);
+    toast("⚠️ Falha ao salvar backup local: " + e.message, 5000);
+  }
 }
 
 async function descartarVersaoAtual() {
