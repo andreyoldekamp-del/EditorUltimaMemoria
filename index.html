@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V4.2.12 -Tit- Αύριο το πρωί</title>
+<title>GraphZO // V4.2.11 -IMG- Αύριο το πρωί</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -88,6 +88,9 @@
     gap:4px;
     box-shadow:0 10px 30px rgba(0,0,0,0.92);
     max-width:96vw;
+    max-height:42vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
   }
   #imageToolbar.ativo{display:flex;}
   #imageToolbar button{
@@ -100,6 +103,18 @@
     width:85px;
     accent-color:var(--accent-cyan);
     cursor:pointer;
+  }
+  @media(max-width:768px){
+    #imageToolbar{
+      left:4px !important;
+      right:4px !important;
+      width:auto !important;
+      max-width:calc(100vw - 8px);
+      bottom:8px;
+      top:auto !important;
+      max-height:38vh;
+      border-radius:10px 10px 6px 6px;
+    }
   }
   #imgSizeLabel{
     font-size:11px;
@@ -229,7 +244,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V4.2.12 -Tit- Αύριο το πρωί</span></h1>
+    <h1>SYS_GRAPHZO // <span>V4.2.11 -IMG- Αύριο το πρωί</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -540,6 +555,7 @@
     <div class="atalho-linha"><span>Fechar popup / barra imagem / desfazer auto-correção</span><span class="atalho-teclas"><span class="tecla">Esc</span></span></div>
     <div class="atalho-linha"><span>Buscar em todos os capítulos</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">F</span></span></div>
     <div class="atalho-linha"><span>Mostrar esta tela</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">/</span></span></div>
+    <div class="atalho-linha"><span>Limpar palavras ignoradas da auto-correção</span><span class="atalho-teclas"><span class="tecla">Ctrl</span><span class="tecla">Shift</span><span class="tecla">L</span></span></div>
     <div class="easter-hint">"Você encontrou o protocolo. Use-o com sabedoria."</div>
   </div>
 </div>
@@ -611,6 +627,53 @@ let chavesDicOrdenadas = [];
 let pastaDicionarioHandle = null;
 let versaoAtualGitRef = "";
 let versaoAtualGitNumero = "";
+
+// SHAs de versões descartadas na sessão (não reaparecem na lista)
+let shasDescartados = new Set();
+try {
+  const rawDesc = localStorage.getItem("graphzo_shas_descartados");
+  if (rawDesc) {
+    const arr = JSON.parse(rawDesc);
+    if (Array.isArray(arr)) arr.forEach(s => { if (s) shasDescartados.add(String(s)); });
+  }
+} catch (_) {}
+
+function persistirShasDescartados() {
+  try {
+    localStorage.setItem("graphzo_shas_descartados", JSON.stringify(Array.from(shasDescartados)));
+  } catch (_) {}
+}
+
+/** Nome ativo do livro: pendente (novo) > título efetivado/baixado/backup > fallback */
+function obterNomeLivroAtivo() {
+  const meta = projetoLivro?.metadados || {};
+  const pendente = String(meta.tituloPendente || "").trim();
+  if (pendente) return pendente;
+  const titulo = String(meta.titulo || "").trim();
+  if (titulo) return titulo;
+  return "Última Memória";
+}
+
+/** Aplica o nome ativo nos metadados (efetiva ou mantém pendente conforme flag) */
+function aplicarNomeLivroNosMetadados(efetivar = false) {
+  if (!projetoLivro.metadados) {
+    projetoLivro.metadados = { titulo: "", autor: "Autor", sinopse: "", imagemUrl: "", efetivadoGitHub: false, tituloPendente: "" };
+  }
+  const nome = obterNomeLivroAtivo();
+  if (efetivar) {
+    projetoLivro.metadados.titulo = nome;
+    projetoLivro.metadados.tituloPendente = "";
+    projetoLivro.metadados.efetivadoGitHub = true;
+  } else {
+    // Mantém pendente se ainda não efetivado
+    if (projetoLivro.metadados.efetivadoGitHub === false) {
+      projetoLivro.metadados.tituloPendente = nome;
+    } else {
+      projetoLivro.metadados.titulo = nome;
+    }
+  }
+  return nome;
+}
 
 // Controle de auto-correção e palavras ignoradas pelo usuário via ESC
 const palavrasIgnoradasAutoCorrecao = new Set();
@@ -724,10 +787,8 @@ function sanitizarTituloCapitulo(titulo, fallback = "Capítulo") {
    ========================================================= */
 function atualizarCaptionJanela() {
   const meta = projetoLivro?.metadados || {};
-  const efetivado = meta.efetivadoGitHub !== false;
-  const nomeLivro = efetivado
-    ? (meta.titulo || "Sem título")
-    : (meta.tituloPendente || meta.titulo || "Sem título");
+  const nomeLivro = (typeof obterNomeLivroAtivo === "function" ? obterNomeLivroAtivo() : null)
+    || meta.tituloPendente || meta.titulo || "Sem título";
 
   const base = "GraphZO // V4.2.11 -IMG- Αύριο το πρωί";
   if (versaoAtualGitNumero || versaoAtualGitRef) {
@@ -741,10 +802,15 @@ function atualizarCaptionJanela() {
 }
 
 function normalizarNomeCapituloPadrao(titulo, indiceUmBase = 1) {
+  // Preserva o título completo digitado pelo usuário.
+  // Só gera "Capítulo N" quando não houver título útil.
   const limpo = sanitizarTituloCapitulo(titulo, "");
-  const m = limpo.match(/^(?:cap[íi]tulo|chapter|kapitel|kapter)\s*(?:n[º°o.]*\s*)?([0-9]+|[IVXLCDM]+)\b/i);
-  if (m) {
-    const raw = m[1].toUpperCase();
+  if (!limpo) return `Capítulo ${indiceUmBase}`;
+
+  // Se já é um título genérico "Capítulo N" (sem subtítulo), normaliza o número.
+  const mSoNumero = limpo.match(/^(?:cap[íi]tulo|chapter|kapitel|kapter)\s*(?:n[º°o.]*\s*)?([0-9]+|[IVXLCDM]+)\s*$/i);
+  if (mSoNumero) {
+    const raw = mSoNumero[1].toUpperCase();
     if (/^[0-9]+$/.test(raw)) return `Capítulo ${parseInt(raw, 10)}`;
     const romano = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
     let total = 0;
@@ -755,6 +821,15 @@ function normalizarNomeCapituloPadrao(titulo, indiceUmBase = 1) {
     }
     if (total > 0) return `Capítulo ${total}`;
   }
+
+  // Título com subtítulo ou nome próprio: manter integralmente
+  return limpo;
+}
+
+/** Título exibido na lista lateral — NÃO sobrescreve o valor salvo. */
+function obterTituloCapituloExibicao(cap, indiceUmBase = 1) {
+  const limpo = sanitizarTituloCapitulo(cap?.titulo, "");
+  if (limpo) return normalizarNomeCapituloPadrao(limpo, indiceUmBase);
   return `Capítulo ${indiceUmBase}`;
 }
 
@@ -804,9 +879,8 @@ function b64decode(b64){
 function renderizarCaixaElencoSinopse() {
   const meta = projetoLivro.metadados || {};
   const efetivado = meta.efetivadoGitHub !== false;
-  const tituloExibido = efetivado
-    ? (meta.titulo || "Sem título")
-    : (meta.tituloPendente || meta.titulo || "Sem título");
+  const tituloExibido = (typeof obterNomeLivroAtivo === "function" ? obterNomeLivroAtivo() : null)
+    || meta.tituloPendente || meta.titulo || "Sem título";
 
   const badgeLivro = $("badgeStatusLivroGitHub");
   if (badgeLivro) {
@@ -900,6 +974,9 @@ function abrirFluxoNovoLivro() {
   characterSelecionadoId = null;
   imagemTemporariaNovoLivro = "";
 
+  // Evita bloqueio indevido do salvamento GitHub após "Novo Livro"
+  try { dbDelete("ultimo_payload_github"); } catch (_) {}
+
   if ($("inputImportarHistoria")) $("inputImportarHistoria").value = "";
   if ($("inputImagemEditor")) $("inputImagemEditor").value = "";
   if ($("charImageInput")) $("charImageInput").value = "";
@@ -932,12 +1009,17 @@ function abrirFluxoNovoLivro() {
     const inpTit = $("inputNovoLivroTitulo");
     if (inpTit) inpTit.focus();
   }, 60);
+  atualizarCaptionJanela();
   toast("📖 Tela limpa pronta. O nome será efetivado ao salvar no GitHub.");
 }
 
 function fecharModalNovoLivro() {
   const modal = $("modalNovoLivro");
   if (modal) modal.classList.remove("ativo");
+  // Limpa imagem temporária ao cancelar/fechar o modal
+  imagemTemporariaNovoLivro = "";
+  if ($("inputNovoLivroImagem")) $("inputNovoLivroImagem").value = "";
+  atualizarPreviewNovoLivroImagem("");
 }
 
 function atualizarPreviewNovoLivroImagem(src) {
@@ -981,9 +1063,10 @@ function confirmarNovoLivro() {
   const sinopseRaw = ($("inputNovoLivroSinopse")?.value || "").trim();
   const tituloDigitado = tituloRaw || "Novo Livro";
 
+  // Nome novo substitui qualquer título anterior (git/backup/sessão)
   projetoLivro.metadados = {
-    titulo: projetoLivro.metadados?.efetivadoGitHub ? (projetoLivro.metadados?.titulo || "") : "",
-    autor: projetoLivro.metadados?.autor || "Autor",
+    titulo: tituloDigitado,
+    autor: "Autor",
     sinopse: sinopseRaw,
     imagemUrl: imagemTemporariaNovoLivro || "",
     efetivadoGitHub: false,
@@ -1009,6 +1092,7 @@ function confirmarNovoLivro() {
   };
 
   fecharModalNovoLivro();
+  try { dbDelete("ultimo_payload_github"); } catch (_) {}
   renderizarListaCapitulos();
   carregarCapituloNaTela(capId);
   renderizarCaixaElencoSinopse();
@@ -1020,6 +1104,7 @@ function confirmarNovoLivro() {
     abaAtual: "editor",
     posicaoEdicao: projetoLivro.posicaoEdicao
   });
+  atualizarCaptionJanela();
 
   const editor = $("editorContent");
   if (editor) {
@@ -1550,11 +1635,11 @@ function renderizarListaCapitulos() {
     const carregado = capitulosCarregadosNaTela.includes(id);
     div.className = "item-card" + (id === capituloAtual ? " active" : "") + (carregado ? " loaded-badge" : "");
     div.dataset.capId = id;
-    const tituloLimpo = normalizarNomeCapituloPadrao(cap?.titulo, idx + 1);
-    if (cap) cap.titulo = tituloLimpo;
+    // NÃO sobrescreve cap.titulo — só usa fallback visual se estiver vazio
+    const tituloExibicao = obterTituloCapituloExibicao(cap, idx + 1);
     const textoLimpo = String(cap?.conteudo_xhtml || "").replace(/<[^>]+>/g, "").trim();
     const palavras = textoLimpo ? textoLimpo.split(/\s+/).length : 0;
-    div.innerHTML = `<div><strong>${esc(tituloLimpo)}</strong><span style="font-size:10px;color:var(--text-muted)">${palavras} pal.</span></div>`;
+    div.innerHTML = `<div><strong>${esc(tituloExibicao)}</strong><span style="font-size:10px;color:var(--text-muted)">${palavras} pal.</span></div>`;
     div.onclick = () => selecionarCapitulo(id);
     lista.appendChild(div);
   });
@@ -1622,8 +1707,8 @@ function avancarOuCriarProximoCapitulo(origem = "gesto") {
     marcarProjetoAlterado();
   }
 
-  bloqueioAvancoPorGesto = agora() + 1200;
-  bloqueioAutoScroll = agora() + 1200;
+  bloqueioAvancoPorGesto = agora() + 1800;
+  bloqueioAutoScroll = agora() + 1800;
   carregarCapituloNaTela(proxId);
   const editor = $("editorContent");
   if (editor) editor.focus();
@@ -3284,6 +3369,15 @@ function preservarCapitalizacao(original, sugestao){
   return sugestao.toLowerCase();
 }
 
+function limparPalavrasIgnoradasAutoCorrecao() {
+  const qtd = palavrasIgnoradasAutoCorrecao.size;
+  palavrasIgnoradasAutoCorrecao.clear();
+  ultimaAutoCorrecao = null;
+  toast(qtd > 0
+    ? `🧹 ${qtd} palavra(s) ignorada(s) liberada(s). Sugestões voltarão a aparecer.`
+    : "🧹 Nenhuma palavra estava na lista de ignoradas.");
+}
+
 function reverterUltimaAutoCorrecao(){
   if (!ultimaAutoCorrecao) return false;
   const { node, startOffset, textoOriginal, textoCorrigido, chaveIgnorar } = ultimaAutoCorrecao;
@@ -3325,23 +3419,64 @@ function reverterUltimaAutoCorrecao(){
 }
 
 function extrairTitulo(texto){
-  const linhas = String(texto).split("\n");
-  const alvo = linhas.slice(0, 8);
-  for (let i=0;i<alvo.length;i++){
-    const m = alvo[i].trim().match(/^(?:CAP[IÍ]TULO|CHAPTER|KAPITEL)\s+([0-9]+|[IVXLCDM]+)\b/i);
-    if (!m) continue;
-    const raw = m[1].toUpperCase();
-    if (/^[0-9]+$/.test(raw)) return `Capítulo ${parseInt(raw, 10)}`;
-    const romano = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
-    let total = 0;
-    for (let j = 0; j < raw.length; j++){
-      const atual = romano[raw[j]] || 0;
-      const prox = romano[raw[j+1]] || 0;
-      total += atual < prox ? -atual : atual;
+  // Extrai o título real das primeiras linhas do conteúdo.
+  // Aceita: "Capítulo 1", "Capítulo 1 - Subtítulo", "Chapter III: Name", ou qualquer 1ª linha curta significativa.
+  const linhas = String(texto || "")
+    .replace(/\r/g, "")
+    .split("\n")
+    .map(l => l.replace(/\u00A0/g, " ").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  const alvo = linhas.slice(0, 10);
+  for (let i = 0; i < alvo.length; i++) {
+    const linha = alvo[i];
+    if (linha.length > 160) continue;
+
+    // Cabeçalho de capítulo com número + possível subtítulo
+    const mCap = linha.match(/^(?:cap[íi]tulo|chapter|kapitel|kapter)\s*(?:n[º°o.]*\s*)?([0-9]+|[IVXLCDM]+)\b(.*)$/i);
+    if (mCap) {
+      const raw = mCap[1].toUpperCase();
+      let num = 0;
+      if (/^[0-9]+$/.test(raw)) {
+        num = parseInt(raw, 10);
+      } else {
+        const romano = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
+        for (let j = 0; j < raw.length; j++) {
+          const atual = romano[raw[j]] || 0;
+          const prox = romano[raw[j + 1]] || 0;
+          num += atual < prox ? -atual : atual;
+        }
+      }
+      const resto = (mCap[2] || "").replace(/^[\s:.\-–—]+/, "").trim();
+      if (num > 0 && resto) return `Capítulo ${num} - ${resto}`;
+      if (num > 0) return `Capítulo ${num}`;
+      // Mantém a linha inteira se não conseguiu numerar
+      return linha;
     }
-    if (total > 0) return `Capítulo ${total}`;
+
+    // Primeira linha curta que não seja só pontuação / separador
+    if (i === 0 && linha.length >= 2 && linha.length <= 90 && !/^[=_\-]{4,}$/.test(linha)) {
+      return linha;
+    }
   }
   return null;
+}
+
+function tituloCapituloEhGenerico(titulo) {
+  const t = sanitizarTituloCapitulo(titulo, "");
+  if (!t) return true;
+  // "Capítulo 3" sem subtítulo = genérico
+  return /^(?:cap[íi]tulo|chapter|kapitel|kapter)\s*(?:n[º°o.]*\s*)?([0-9]+|[IVXLCDM]+)\s*$/i.test(t);
+}
+
+function decidirTituloCapitulo(cap, extraido, padrao) {
+  const atual = sanitizarTituloCapitulo(cap?.titulo, "");
+  // 1) Conteúdo tem cabeçalho/subtítulo extraído → usa ele
+  if (extraido) return extraido;
+  // 2) Já existe título personalizado (não genérico) → preserva
+  if (atual && !tituloCapituloEhGenerico(atual)) return atual;
+  // 3) Fallback padrão
+  return padrao;
 }
 
 function atualizarTituloCapituloDinamico(){
@@ -3353,7 +3488,7 @@ function atualizarTituloCapituloDinamico(){
     const idxPos = idsOrdenados.indexOf(capituloAtual);
     const padrao = `Capítulo ${idxPos >= 0 ? idxPos + 1 : 1}`;
     const extraido = extrairTitulo(extrairTextoPuroDeHtml($("editorContent").innerHTML || ""));
-    const novo = extraido || padrao;
+    const novo = decidirTituloCapitulo(cap, extraido, padrao);
     if (cap.titulo !== novo){ cap.titulo = novo; mudou = true; }
   } else {
     const blocos = extrairBlocosCapitulosDoEditor();
@@ -3363,7 +3498,7 @@ function atualizarTituloCapituloDinamico(){
       const idxPos = idsOrdenados.indexOf(capId);
       const padrao = `Capítulo ${idxPos >= 0 ? idxPos + 1 : 1}`;
       const extraido = extrairTitulo(extrairTextoPuroDeHtml(html));
-      const novo = extraido || padrao;
+      const novo = decidirTituloCapitulo(cap, extraido, padrao);
       if (cap.titulo !== novo) {
         cap.titulo = novo;
         const divHeader = $("editorContent").querySelector(`.cap-divider[data-cap-id="${capId}"] .cap-div-title`);
@@ -3648,6 +3783,7 @@ document.addEventListener("keydown", (e)=>{
   if (ctrl && !shift && key === "p"){ e.preventDefault(); sincronizarTudo(); return; }
   if (ctrl && !shift && key === "e"){ e.preventDefault(); exportarDicionarioJson(); return; }
   if (ctrl && shift && key === "f"){ e.preventDefault(); forcarSalvamento(); return; }
+  if (ctrl && shift && key === "l"){ e.preventDefault(); limparPalavrasIgnoradasAutoCorrecao(); return; }
   if (ctrl && !shift && (key === "1" || key === "2" || key === "3")){
     e.preventDefault();
     if (key === "1") mudarAba("editor");
@@ -3796,6 +3932,8 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   } else if (localStorage.getItem("gh_token")) {
     try { await listarCommitsGitHub(true); } catch(_) {}
   }
+
+  atualizarCaptionJanela();
 });
 
 function aoDigitar(){
@@ -4167,7 +4305,21 @@ async function listarCommitsGitHub(silencioso = false) {
     }
 
     sel.innerHTML = '<option value="">🕒 -- Versões --</option>';
+    let contadorVisivel = 0;
     commits.forEach(c => {
+      const shaFull = String(c.sha || "");
+      const shaShort = shaFull.slice(0, 7);
+      // Oculta versões descartadas (por SHA completo ou prefixo de 7 chars)
+      let descartado = false;
+      for (const d of shasDescartados) {
+        const ds = String(d);
+        if (ds && (shaFull === ds || shaFull.startsWith(ds) || ds.startsWith(shaShort))) {
+          descartado = true;
+          break;
+        }
+      }
+      if (descartado) return;
+
       const data = new Date(c.commit.author.date).toLocaleString("pt-BR", {
         day:"2-digit", month:"2-digit", year:"2-digit",
         hour:"2-digit", minute:"2-digit"
@@ -4177,9 +4329,14 @@ async function listarCommitsGitHub(silencioso = false) {
       opt.value = c.sha;
       opt.textContent = `🕒 ${data} • ${msg}`;
       opt.title = `SHA: ${c.sha}\n${c.commit.message || ""}`;
+      if (versaoAtualGitRef && (c.sha === versaoAtualGitRef || c.sha.startsWith(String(versaoAtualGitRef).slice(0, 7)))) {
+        opt.dataset.atual = "1";
+        opt.textContent = `▶ ${data} • ${msg}`;
+      }
       sel.appendChild(opt);
+      contadorVisivel++;
     });
-    if (!silencioso) toast(`✅ ${commits.length} versões carregadas!`);
+    if (!silencioso) toast(`✅ ${contadorVisivel} versão(ões) na lista${commits.length !== contadorVisivel ? ` (${commits.length - contadorVisivel} descartada(s) ocultas)` : ""}!`);
   } catch(e) {
     console.error("[commits]", e);
     sel.innerHTML = '<option value="">❌ Erro ao carregar</option>';
@@ -4216,8 +4373,11 @@ async function carregarVersaoSelecionada(shaExplicito = null) {
     projetoLivro = novaHistoria;
     if (!projetoLivro.personagens) projetoLivro.personagens = [];
     if (!projetoLivro.metadados) projetoLivro.metadados = { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "" };
-    projetoLivro.metadados.efetivadoGitHub = true;
+    // Nome baixado do git vira o nome ativo
+    const nomeGit = String(projetoLivro.metadados.titulo || projetoLivro.metadados.tituloPendente || "").trim() || "Última Memória";
+    projetoLivro.metadados.titulo = nomeGit;
     projetoLivro.metadados.tituloPendente = "";
+    projetoLivro.metadados.efetivadoGitHub = true;
     projetoAtualizadoEm = novaHistoria.atualizadoEm || agora();
     const ordenados = obterIdsCapitulosOrdenados();
     capituloAtual = ordenados[0];
@@ -4231,6 +4391,9 @@ async function carregarVersaoSelecionada(shaExplicito = null) {
     fecharModalRecuperacao();
 
     if (sel) sel.value = "";
+    versaoAtualGitRef = sha;
+    versaoAtualGitNumero = "";
+    atualizarCaptionJanela();
     toast(`✅ RESTAURADO! ${stats.comTexto} capítulos com texto (${sha.slice(0,7)}).`, 6000);
     badge(`✅ Restaurado ${sha.slice(0,7)} (${stats.comTexto} cap.)`, "var(--success)");
   } catch(e) {
@@ -4399,8 +4562,20 @@ async function restaurarBackupVisual(idx) {
   await criarBackupRapido("antes_restaurar_local");
   projetoLivro = JSON.parse(JSON.stringify(item.dados));
   if (!projetoLivro.personagens) projetoLivro.personagens = [];
+  if (!projetoLivro.metadados) projetoLivro.metadados = { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "" };
+  const nomeBackup = String(projetoLivro.metadados.tituloPendente || projetoLivro.metadados.titulo || "").trim() || "Última Memória";
+  // Se tinha nome pendente no backup, mantém como pendente; senão efetiva o título do backup
+  if (projetoLivro.metadados.efetivadoGitHub === false && projetoLivro.metadados.tituloPendente) {
+    projetoLivro.metadados.titulo = nomeBackup;
+    projetoLivro.metadados.tituloPendente = nomeBackup;
+  } else {
+    projetoLivro.metadados.titulo = nomeBackup;
+    projetoLivro.metadados.tituloPendente = "";
+    projetoLivro.metadados.efetivadoGitHub = true;
+  }
   projetoAtualizadoEm = agora();
   capituloAtual = obterIdsCapitulosOrdenados()[0];
+  atualizarCaptionJanela();
 
   await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, abaAtual, posicaoEdicao: projetoLivro.posicaoEdicao || null });
   reconstruirIndices();
@@ -4443,8 +4618,10 @@ async function sincronizarTudo(silencioso = false) {
           projetoLivro = remoto;
           if (!projetoLivro.personagens) projetoLivro.personagens = [];
           if (!projetoLivro.metadados) projetoLivro.metadados = { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "" };
-          projetoLivro.metadados.efetivadoGitHub = true;
+          const nomeSync = String(projetoLivro.metadados.titulo || projetoLivro.metadados.tituloPendente || "").trim() || "Última Memória";
+          projetoLivro.metadados.titulo = nomeSync;
           projetoLivro.metadados.tituloPendente = "";
+          projetoLivro.metadados.efetivadoGitHub = true;
           projetoAtualizadoEm = remoto.atualizadoEm || agora();
           if (!projetoLivro.capitulos[capituloAtual]) {
             capituloAtual = obterIdsCapitulosOrdenados()[0];
@@ -4454,6 +4631,7 @@ async function sincronizarTudo(silencioso = false) {
           renderizarListaCapitulos();
           carregarCapituloNaTela(capituloAtual);
           renderizarCaixaElencoSinopse();
+          atualizarCaptionJanela();
           if (!silencioso) toast(`✅ História sincronizada (${statsRemoto.comTexto} capítulos)!`, 4000);
         } else {
           if (!silencioso) toast(`ℹ️ Versão local é mais recente ou completa. Não sobrescrevi.`, 4000);
@@ -4530,15 +4708,10 @@ async function salvarNoGitHub(silencioso = false, explicito = false) {
     if (!silencioso) toast("☁️ Enviando cópia oficial ao GitHub...");
 
     if (!projetoLivro.metadados) {
-      projetoLivro.metadados = { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "" };
+      projetoLivro.metadados = { titulo: "Última Memória", autor: "Autor", sinopse: "", imagemUrl: "", efetivadoGitHub: false, tituloPendente: "" };
     }
-    if (projetoLivro.metadados.tituloPendente) {
-      projetoLivro.metadados.titulo = projetoLivro.metadados.tituloPendente;
-      projetoLivro.metadados.tituloPendente = "";
-    } else if (!projetoLivro.metadados.titulo) {
-      projetoLivro.metadados.titulo = "Última Memória";
-    }
-    projetoLivro.metadados.efetivadoGitHub = true;
+    // Sempre usa o nome ativo (digitado / baixado do git / vindo do backup) — nunca o anterior residual
+    const nomeOficial = aplicarNomeLivroNosMetadados(true);
 
     let shaAtual = null;
     try {
@@ -4596,8 +4769,17 @@ async function salvarNoGitHub(silencioso = false, explicito = false) {
 
     renderizarCaixaElencoSinopse();
     histPendente = false;
-    badge(`☁️ Oficial "${projetoLivro.metadados.titulo}" (${stats.comTexto} cap.)`, "var(--success)");
-    if (!silencioso) toast(`✅ Livro "${projetoLivro.metadados.titulo}" efetivado e salvo no GitHub (${stats.comTexto} capítulos)!`, 4000);
+    if (novoCommitSha) {
+      versaoAtualGitRef = novoCommitSha;
+      versaoAtualGitNumero = "";
+      // Novo commit não deve estar na lista de descartados
+      shasDescartados.delete(novoCommitSha);
+      persistirShasDescartados();
+    }
+    atualizarCaptionJanela();
+    badge(`☁️ Oficial "${nomeOficial}" (${stats.comTexto} cap.)`, "var(--success)");
+    if (!silencioso) toast(`✅ Livro "${nomeOficial}" efetivado e salvo no GitHub (${stats.comTexto} capítulos)!`, 4000);
+    try { await listarCommitsGitHub(true); } catch (_) {}
     return true;
   } catch(e) {
     console.error("[salvar]", e);
@@ -4642,37 +4824,47 @@ function descartarVersaoAtual() {
     return;
   }
 
+  const shaDescartar = String(refFallback).trim();
   const labelVersao = numAtual
-    ? `v${numAtual} (${String(refFallback).slice(0, 7)})`
-    : String(refFallback).slice(0, 7);
+    ? `v${numAtual} (${shaDescartar.slice(0, 7)})`
+    : shaDescartar.slice(0, 7);
 
   if (!confirm(
     `✖ Descartar a versão atual carregada no editor?\n\n` +
     `Versão: ${labelVersao}\n\n` +
-    `Isso remove a referência desta versão da sessão atual. ` +
-    `O conteúdo do editor permanece, mas deixa de estar vinculado a esta versão do Git.`
+    `Ela será removida da lista de versões e não voltará a aparecer.\n` +
+    `O conteúdo do editor permanece; só a referência desta versão é removida.`
   )) return;
 
-  // 3) Limpa o vínculo da versão atual (sem apagar nada no GitHub)
+  // 3) Registra SHA como descartado (persistente) para não reaparecer na lista
+  shasDescartados.add(shaDescartar);
+  if (shaDescartar.length > 7) shasDescartados.add(shaDescartar.slice(0, 7));
+  persistirShasDescartados();
+
+  // 4) Limpa o vínculo da versão atual
   versaoAtualGitRef = "";
   versaoAtualGitNumero = "";
 
-  // 4) Limpa a seleção visual do <select>, se houver
+  // 5) Remove o item da lista <select> e limpa seleção
   const sel = $("selectCommits");
   if (sel) {
-    sel.value = "";
-    // Remove também a opção marcada como "atual", se existir
+    const short = shaDescartar.slice(0, 7);
     Array.from(sel.options).forEach(opt => {
-      if (opt.dataset?.atual === "1") delete opt.dataset.atual;
+      const v = String(opt.value || "");
+      if (!v) return;
+      if (v === shaDescartar || v.startsWith(short) || shaDescartar.startsWith(v.slice(0, 7))) {
+        opt.remove();
+      }
     });
+    sel.value = "";
   }
 
-  // 5) Atualiza caption da janela (remove o nº de versão)
+  // 6) Atualiza caption da janela (remove o nº de versão)
   atualizarCaptionJanela();
 
-  // 6) Feedback
-  badge("🟢 Versão descartada da sessão", "var(--success)");
-  toast(`✖ Versão ${labelVersao} descartada da sessão atual.`, 4000);
+  // 7) Feedback
+  badge("🟢 Versão removida da lista", "var(--success)");
+  toast(`✖ Versão ${labelVersao} removida da lista e da referência atual.`, 4000);
 }
 
 async function salvarDicionarioGitHub(silencioso = false) {
