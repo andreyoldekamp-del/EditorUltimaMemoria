@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V4.2.10 -IMG- Αύριο το πρωί</title>
+<title>GraphZO // V4.2.12 -Tit- Αύριο το πρωί</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -229,7 +229,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V4.2.10 -IMG- Αύριο το πρωί</span></h1>
+    <h1>SYS_GRAPHZO // <span>V4.2.12 -Tit- Αύριο το πρωί</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -344,6 +344,8 @@
     <div id="editorContent" contenteditable="true" spellcheck="false"></div>
   </div>
 </div>
+
+
 
 <div class="main-container" id="painelPersonagens" style="display:none">
   <aside class="sidebar">
@@ -564,6 +566,7 @@ const PASTA_INTERNA_OPFS = "graphzo_dicionario_interno";
 const MAX_BACKUPS_ROTATIVOS = 25;
 const PALAVRAS_POR_PAGINA = 250;
 
+
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
@@ -606,6 +609,8 @@ let indiceFoneticoPers = new Map();
 let indiceFoneticoDic = new Map();
 let chavesDicOrdenadas = [];
 let pastaDicionarioHandle = null;
+let versaoAtualGitRef = "";
+let versaoAtualGitNumero = "";
 
 // Controle de auto-correção e palavras ignoradas pelo usuário via ESC
 const palavrasIgnoradasAutoCorrecao = new Set();
@@ -712,6 +717,27 @@ function sanitizarTituloCapitulo(titulo, fallback = "Capítulo") {
     .replace(/\s+/g, " ")
     .trim();
   return limpo || fallback;
+}
+
+/* =========================================================
+   CAPTION DA JANELA = NOME DO LIVRO + Nº DE REFERÊNCIA (VERS) NO GIT
+   ========================================================= */
+function atualizarCaptionJanela() {
+  const meta = projetoLivro?.metadados || {};
+  const efetivado = meta.efetivadoGitHub !== false;
+  const nomeLivro = efetivado
+    ? (meta.titulo || "Sem título")
+    : (meta.tituloPendente || meta.titulo || "Sem título");
+
+  const base = "GraphZO // V4.2.11 -IMG- Αύριο το πρωί";
+  if (versaoAtualGitNumero || versaoAtualGitRef) {
+    const refCurta = String(versaoAtualGitRef || "").slice(0, 7);
+    const num = versaoAtualGitNumero ? `v${versaoAtualGitNumero}` : "";
+    const tag = [num, refCurta].filter(Boolean).join(" · ");
+    document.title = `${nomeLivro} [${tag}] — ${base}`;
+  } else {
+    document.title = `${nomeLivro} — ${base}`;
+  }
 }
 
 function normalizarNomeCapituloPadrao(titulo, indiceUmBase = 1) {
@@ -4595,11 +4621,58 @@ async function forcarSalvamento() {
   }
 }
 
-async function descartarVersaoAtual() {
+/* =========================================================
+   DESCARTAR VERSÃO ATUAL (a que está carregada no editor)
+   Não depende mais do <select> — usa o estado interno.
+   ========================================================= */
+function descartarVersaoAtual() {
+  // 1) Descobre a versão atualmente carregada (estado interno, não o select)
+  const refAtual = versaoAtualGitRef || "";
+  const numAtual = versaoAtualGitNumero || "";
+
+  // 2) Fallback: se não houver estado interno, tenta o select (último recurso)
+  let refFallback = refAtual;
+  if (!refFallback) {
+    const sel = $("selectCommits");
+    if (sel && sel.value) refFallback = sel.value;
+  }
+
+  if (!refFallback) {
+    toast("⚠️ Nenhuma versão carregada no editor para descartar.", 4000);
+    return;
+  }
+
+  const labelVersao = numAtual
+    ? `v${numAtual} (${String(refFallback).slice(0, 7)})`
+    : String(refFallback).slice(0, 7);
+
+  if (!confirm(
+    `✖ Descartar a versão atual carregada no editor?\n\n` +
+    `Versão: ${labelVersao}\n\n` +
+    `Isso remove a referência desta versão da sessão atual. ` +
+    `O conteúdo do editor permanece, mas deixa de estar vinculado a esta versão do Git.`
+  )) return;
+
+  // 3) Limpa o vínculo da versão atual (sem apagar nada no GitHub)
+  versaoAtualGitRef = "";
+  versaoAtualGitNumero = "";
+
+  // 4) Limpa a seleção visual do <select>, se houver
   const sel = $("selectCommits");
-  if (!sel?.value) { toast("ℹ️ Selecione uma versão primeiro."); return; }
-  sel.value = "";
-  toast("✖ Seleção limpa.");
+  if (sel) {
+    sel.value = "";
+    // Remove também a opção marcada como "atual", se existir
+    Array.from(sel.options).forEach(opt => {
+      if (opt.dataset?.atual === "1") delete opt.dataset.atual;
+    });
+  }
+
+  // 5) Atualiza caption da janela (remove o nº de versão)
+  atualizarCaptionJanela();
+
+  // 6) Feedback
+  badge("🟢 Versão descartada da sessão", "var(--success)");
+  toast(`✖ Versão ${labelVersao} descartada da sessão atual.`, 4000);
 }
 
 async function salvarDicionarioGitHub(silencioso = false) {
