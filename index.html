@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GraphZO // V4.2.11 -IMG- Αύριο το πρωί</title>
+<title>GraphZO // V4.2.14 -Bkp- Αύριο το πρωί</title>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -244,7 +244,7 @@
 
 <div class="top-wrapper" id="topWrapper">
   <div class="header-top-line">
-    <h1>SYS_GRAPHZO // <span>V4.2.11 -IMG- Αύριο το πρωί</span></h1>
+    <h1>SYS_GRAPHZO // <span>V4.2.14 -Bkp- Αύριο το πρωί</span></h1>
     <div id="lastSavedBadge">🟢 Pronto para edição</div>
   </div>
 
@@ -579,8 +579,13 @@ const REPO_PADRAO = "andreyoldekamp-del/EditorUltimaMemoria";
 const ARQ_HISTORIA = "historia.json";
 const ARQ_DICIONARIO = "dicionario_global.json";
 const PASTA_INTERNA_OPFS = "graphzo_dicionario_interno";
+const PASTA_BACKUPS_OPFS = "graphzo_backups_historia";
 const MAX_BACKUPS_ROTATIVOS = 25;
+const MAX_BACKUPS_OPFS = 12;
 const PALAVRAS_POR_PAGINA = 250;
+const LS_ESPELHO = "graphzo_espelho_rapido";
+const LS_ESPELHO_META = "graphzo_espelho_meta";
+const LS_PERSIST_OK = "graphzo_storage_persist";
 
 
 if (window.pdfjsLib) {
@@ -790,7 +795,7 @@ function atualizarCaptionJanela() {
   const nomeLivro = (typeof obterNomeLivroAtivo === "function" ? obterNomeLivroAtivo() : null)
     || meta.tituloPendente || meta.titulo || "Sem título";
 
-  const base = "GraphZO // V4.2.11 -IMG- Αύριο το πρωί";
+  const base = "GraphZO // V4.2.14 -Bkp- Αύριο το πρωί";
   if (versaoAtualGitNumero || versaoAtualGitRef) {
     const refCurta = String(versaoAtualGitRef || "").slice(0, 7);
     const num = versaoAtualGitNumero ? `v${versaoAtualGitNumero}` : "";
@@ -3021,54 +3026,366 @@ async function dbDelete(chave){
   }catch(_){}
 }
 
+/* =========================================================
+   PERSISTÊNCIA OFFLINE ROBUSTA
+   Camadas: memória → IndexedDB → OPFS (rotação) → localStorage
+   ========================================================= */
+function montarSnapshotProjeto(motivo = "auto") {
+  const ts = agora();
+  const stats = contarEstatisticasProjeto(projetoLivro);
+  const dados = JSON.parse(JSON.stringify(projetoLivro));
+  return {
+    dados,
+    atualizadoEm: ts,
+    motivo: String(motivo || "auto"),
+    stats,
+    capituloAtual,
+    abaAtual,
+    posicaoEdicao: projetoLivro.posicaoEdicao || null,
+    integridade: {
+      totalCaps: stats.totalCaps,
+      comTexto: stats.comTexto,
+      totalChars: stats.totalChars,
+      titulo: obterNomeLivroAtivo ? obterNomeLivroAtivo() : (dados?.metadados?.titulo || "")
+    }
+  };
+}
+
+function snapshotEhValido(snap) {
+  if (!snap) return false;
+  const dados = snap.dados || snap;
+  if (!dados?.capitulos || typeof dados.capitulos !== "object") return false;
+  const stats = snap.stats || contarEstatisticasProjeto(dados);
+  // Aceita projeto vazio só se for explicitamente um livro novo com 1 cap
+  if (stats.totalCaps === 0) return false;
+  return true;
+}
+
+async function solicitarPersistenciaStorage() {
+  try {
+    if (!navigator.storage?.persist) return false;
+    const ja = await navigator.storage.persisted();
+    if (ja) {
+      localStorage.setItem(LS_PERSIST_OK, "1");
+      return true;
+    }
+    const ok = await navigator.storage.persist();
+    localStorage.setItem(LS_PERSIST_OK, ok ? "1" : "0");
+    if (ok) console.info("[persist] Storage persistente concedido.");
+    return ok;
+  } catch (e) {
+    console.warn("[persist]", e.message);
+    return false;
+  }
+}
+
+async function gravarEspelhoLocalStorage(snapshot) {
+  try {
+    const serial = JSON.stringify(snapshot);
+    // localStorage ~5MB; imagens base64 estouram fácil — grava meta sempre
+    const meta = {
+      atualizadoEm: snapshot.atualizadoEm,
+      motivo: snapshot.motivo,
+      stats: snapshot.stats,
+      integridade: snapshot.integridade,
+      tamanho: serial.length
+    };
+    localStorage.setItem(LS_ESPELHO_META, JSON.stringify(meta));
+    if (serial.length < 3_500_000) {
+      localStorage.setItem(LS_ESPELHO, serial);
+      return true;
+    }
+    // Grande demais: remove espelho completo antigo para não servir dado velho
+    localStorage.removeItem(LS_ESPELHO);
+    console.warn("[espelho] Projeto grande demais para localStorage (" + serial.length + " bytes). Meta preservada.");
+    return false;
+  } catch (e) {
+    try { localStorage.removeItem(LS_ESPELHO); } catch (_) {}
+    console.warn("[espelho]", e.message);
+    return false;
+  }
+}
+
+async function gravarBackupOPFS(snapshot) {
+  if (!navigator.storage?.getDirectory) return false;
+  try {
+    const root = await navigator.storage.getDirectory();
+    // Pasta legada (1 arquivo) — mantida por compatibilidade
+    try {
+      const legada = await root.getDirectoryHandle(PASTA_INTERNA_OPFS, { create: true });
+      const fh = await legada.getFileHandle("historia_backup_rapido.json", { create: true });
+      const w = await fh.createWritable();
+      await w.write(JSON.stringify(snapshot));
+      await w.close();
+    } catch (e) { console.warn("[opfs legada]", e.message); }
+
+    // Rotação de slots em pasta dedicada
+    const dir = await root.getDirectoryHandle(PASTA_BACKUPS_OPFS, { create: true });
+    const nome = `backup_${snapshot.atualizadoEm}_${String(snapshot.motivo || "auto").replace(/[^a-z0-9_\-]/gi, "").slice(0, 24)}.json`;
+    const fh2 = await dir.getFileHandle(nome, { create: true });
+    const w2 = await fh2.createWritable();
+    await w2.write(JSON.stringify(snapshot));
+    await w2.close();
+
+    // Limpa slots antigos
+    const nomes = [];
+    for await (const entry of dir.values()) {
+      if (entry.kind === "file" && entry.name.startsWith("backup_") && entry.name.endsWith(".json")) {
+        nomes.push(entry.name);
+      }
+    }
+    nomes.sort(); // timestamp no nome → ordem cronológica
+    while (nomes.length > MAX_BACKUPS_OPFS) {
+      const velho = nomes.shift();
+      try { await dir.removeEntry(velho); } catch (_) {}
+    }
+    return true;
+  } catch (e) {
+    console.warn("[opfs backup]", e.message);
+    return false;
+  }
+}
+
+async function listarBackupsOPFS() {
+  const itens = [];
+  if (!navigator.storage?.getDirectory) return itens;
+  try {
+    const root = await navigator.storage.getDirectory();
+    // Legado
+    try {
+      const legada = await root.getDirectoryHandle(PASTA_INTERNA_OPFS, { create: false });
+      const fh = await legada.getFileHandle("historia_backup_rapido.json", { create: false });
+      const texto = await (await fh.getFile()).text();
+      const snap = JSON.parse(texto);
+      if (snapshotEhValido(snap)) {
+        const dados = snap.dados || snap;
+        const stats = snap.stats || contarEstatisticasProjeto(dados);
+        itens.push({
+          fonte: "opfs-legado",
+          chave: "opfs:historia_backup_rapido.json",
+          rotulo: "📁 OPFS — último backup rápido",
+          data: snap.atualizadoEm ? new Date(snap.atualizadoEm).toLocaleString("pt-BR") : "OPFS",
+          ts: snap.atualizadoEm || 0,
+          stats,
+          dados
+        });
+      }
+    } catch (_) {}
+
+    try {
+      const dir = await root.getDirectoryHandle(PASTA_BACKUPS_OPFS, { create: false });
+      for await (const entry of dir.values()) {
+        if (entry.kind !== "file" || !entry.name.endsWith(".json")) continue;
+        try {
+          const fh = await dir.getFileHandle(entry.name, { create: false });
+          const texto = await (await fh.getFile()).text();
+          const snap = JSON.parse(texto);
+          if (!snapshotEhValido(snap)) continue;
+          const dados = snap.dados || snap;
+          const stats = snap.stats || contarEstatisticasProjeto(dados);
+          const ts = snap.atualizadoEm || 0;
+          itens.push({
+            fonte: "opfs",
+            chave: "opfs:" + entry.name,
+            rotulo: `📁 OPFS — ${snap.motivo || "backup"}`,
+            data: ts ? new Date(ts).toLocaleString("pt-BR") : entry.name,
+            ts,
+            stats,
+            dados
+          });
+        } catch (_) {}
+      }
+    } catch (_) {}
+  } catch (e) {
+    console.warn("[listar OPFS]", e.message);
+  }
+  return itens;
+}
+
 async function criarBackupRapido(motivo = "auto") {
   try {
     const stats = contarEstatisticasProjeto(projetoLivro);
-    if (stats.comTexto === 0) return false;
-    const ts = agora();
-    const chave = `backup_${motivo}_${ts}`;
-    const snapshot = {
-      dados: JSON.parse(JSON.stringify(projetoLivro)),
-      atualizadoEm: ts,
-      motivo,
-      stats
-    };
+    if (stats.comTexto === 0 && stats.totalCaps === 0) return false;
+
+    const snapshot = montarSnapshotProjeto(motivo);
+    const chave = `backup_${motivo}_${snapshot.atualizadoEm}`;
+
+    // Camada 1: IndexedDB (principal)
     await dbSet(chave, snapshot);
+    // Também atualiza a sessão corrente
+    await dbSet("projeto", {
+      dados: snapshot.dados,
+      atualizadoEm: snapshot.atualizadoEm,
+      capituloAtual: snapshot.capituloAtual,
+      abaAtual: snapshot.abaAtual,
+      posicaoEdicao: snapshot.posicaoEdicao
+    });
 
-    try {
-      if (navigator.storage?.getDirectory) {
-        const root = await navigator.storage.getDirectory();
-        const subDir = await root.getDirectoryHandle(PASTA_INTERNA_OPFS, { create: true });
-        const fh = await subDir.getFileHandle("historia_backup_rapido.json", { create: true });
-        const w = await fh.createWritable();
-        await w.write(JSON.stringify(snapshot));
-        await w.close();
-      }
-    } catch(_){}
+    // Camada 2: OPFS (rotação + legado)
+    await gravarBackupOPFS(snapshot);
 
-    try {
-      const serial = JSON.stringify(snapshot);
-      if (serial.length < 3_500_000) {
-        localStorage.setItem("graphzo_espelho_rapido", serial);
-      }
-    } catch(_){}
+    // Camada 3: localStorage (emergência / boot rápido)
+    await gravarEspelhoLocalStorage(snapshot);
 
+    // Rotação IndexedDB
     try {
       const db = await abrirDB();
       const tx = db.transaction("kv", "readonly");
       const keys = await new Promise(r => { const q = tx.objectStore("kv").getAllKeys(); q.onsuccess = () => r(q.result); });
-      const bks = keys.filter(k => String(k).startsWith("backup_")).sort();
+      const bks = keys
+        .filter(k => String(k).startsWith("backup_"))
+        .map(String)
+        .sort((a, b) => {
+          const ta = parseInt(a.split("_").pop(), 10) || 0;
+          const tb = parseInt(b.split("_").pop(), 10) || 0;
+          return ta - tb;
+        });
       if (bks.length > MAX_BACKUPS_ROTATIVOS) {
         for (const oldKey of bks.slice(0, bks.length - MAX_BACKUPS_ROTATIVOS)) {
           await dbDelete(oldKey);
         }
       }
-    } catch(_){}
+    } catch (_) {}
+
     return true;
   } catch (e) {
     console.warn("Falha no backup rápido:", e);
     return false;
   }
+}
+
+/** Flush síncrono de emergência (pagehide / beforeunload) — só localStorage */
+function flushEmergenciaOffline(motivo = "pagehide") {
+  try {
+    try { salvarCapituloAtualNaMemoria(); } catch (_) {}
+    const pos = (() => { try { return capturarPosicaoEdicaoAtual(); } catch (_) { return projetoLivro.posicaoEdicao || null; } })();
+    const stats = contarEstatisticasProjeto(projetoLivro);
+    const snapshot = {
+      dados: projetoLivro,
+      atualizadoEm: agora(),
+      motivo,
+      stats,
+      capituloAtual,
+      abaAtual,
+      posicaoEdicao: pos,
+      integridade: {
+        totalCaps: stats.totalCaps,
+        comTexto: stats.comTexto,
+        totalChars: stats.totalChars,
+        titulo: (typeof obterNomeLivroAtivo === "function" ? obterNomeLivroAtivo() : "") || ""
+      }
+    };
+    const serial = JSON.stringify(snapshot);
+    const meta = {
+      atualizadoEm: snapshot.atualizadoEm,
+      motivo,
+      stats,
+      integridade: snapshot.integridade,
+      tamanho: serial.length
+    };
+    try { localStorage.setItem(LS_ESPELHO_META, JSON.stringify(meta)); } catch (_) {}
+    if (serial.length < 3_500_000) {
+      try { localStorage.setItem(LS_ESPELHO, serial); } catch (_) {}
+    }
+    // IndexedDB não é confiável em unload síncrono; agenda best-effort
+    try {
+      dbSet("projeto", {
+        dados: projetoLivro,
+        atualizadoEm: snapshot.atualizadoEm,
+        capituloAtual,
+        abaAtual,
+        posicaoEdicao: pos
+      });
+    } catch (_) {}
+  } catch (e) {
+    console.warn("[flush emergência]", e);
+  }
+}
+
+/** Recuperação em cascata no boot: IDB projeto → melhor backup IDB → OPFS → localStorage */
+async function recuperarProjetoOffline() {
+  // 1) Sessão IndexedDB
+  try {
+    const cacheProj = await dbGet("projeto");
+    if (cacheProj && snapshotEhValido({ dados: cacheProj.dados, stats: contarEstatisticasProjeto(cacheProj.dados) })) {
+      return {
+        fonte: "idb-projeto",
+        dados: cacheProj.dados,
+        atualizadoEm: cacheProj.atualizadoEm || 0,
+        capituloAtual: cacheProj.capituloAtual,
+        abaAtual: cacheProj.abaAtual,
+        posicaoEdicao: cacheProj.posicaoEdicao || cacheProj.dados?.posicaoEdicao || null
+      };
+    }
+  } catch (_) {}
+
+  // 2) Melhor backup IndexedDB (mais recente com texto)
+  try {
+    const db = await abrirDB();
+    const tx = db.transaction("kv", "readonly");
+    const store = tx.objectStore("kv");
+    const keys = await new Promise(r => { const q = store.getAllKeys(); q.onsuccess = () => r(q.result); });
+    let melhor = null;
+    for (const k of keys) {
+      const ks = String(k);
+      if (!ks.startsWith("backup_")) continue;
+      const v = await new Promise(r => { const q = store.get(k); q.onsuccess = () => r(q.result); });
+      if (!snapshotEhValido(v)) continue;
+      const ts = v.atualizadoEm || 0;
+      const stats = v.stats || contarEstatisticasProjeto(v.dados);
+      if (!melhor || ts > melhor.atualizadoEm || (ts === melhor.atualizadoEm && stats.comTexto > (melhor.stats?.comTexto || 0))) {
+        melhor = { ...v, stats, chave: ks };
+      }
+    }
+    if (melhor?.dados) {
+      return {
+        fonte: "idb-backup:" + melhor.chave,
+        dados: melhor.dados,
+        atualizadoEm: melhor.atualizadoEm || 0,
+        capituloAtual: melhor.capituloAtual,
+        abaAtual: melhor.abaAtual,
+        posicaoEdicao: melhor.posicaoEdicao || melhor.dados?.posicaoEdicao || null
+      };
+    }
+  } catch (_) {}
+
+  // 3) OPFS
+  try {
+    const opfsItens = await listarBackupsOPFS();
+    opfsItens.sort((a, b) => b.ts - a.ts);
+    const bom = opfsItens.find(it => it.stats?.comTexto > 0) || opfsItens[0];
+    if (bom?.dados) {
+      return {
+        fonte: bom.chave,
+        dados: bom.dados,
+        atualizadoEm: bom.ts || 0,
+        capituloAtual: null,
+        abaAtual: null,
+        posicaoEdicao: bom.dados?.posicaoEdicao || null
+      };
+    }
+  } catch (_) {}
+
+  // 4) localStorage espelho
+  try {
+    const rawLs = localStorage.getItem(LS_ESPELHO);
+    if (rawLs) {
+      const parsed = JSON.parse(rawLs);
+      const dados = parsed?.dados || parsed;
+      if (snapshotEhValido({ dados, stats: parsed?.stats })) {
+        return {
+          fonte: "localStorage-espelho",
+          dados,
+          atualizadoEm: parsed?.atualizadoEm || 0,
+          capituloAtual: parsed?.capituloAtual,
+          abaAtual: parsed?.abaAtual,
+          posicaoEdicao: parsed?.posicaoEdicao || dados?.posicaoEdicao || null
+        };
+      }
+    }
+  } catch (_) {}
+
+  return null;
 }
 
 async function criarBackupRapidoManual() {
@@ -3243,13 +3560,33 @@ function atualizarTextoStatusPasta() {
 
 const gravarCacheProjeto = debounce(async ()=>{
   const pos = capturarPosicaoEdicaoAtual();
-  await dbSet("projeto", { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm, capituloAtual, abaAtual, posicaoEdicao: pos });
-  if (agora() - ultimoSnapshotAutomaticoTs > 25000) {
+  const pacote = { dados: projetoLivro, atualizadoEm: projetoAtualizadoEm || agora(), capituloAtual, abaAtual, posicaoEdicao: pos };
+  await dbSet("projeto", pacote);
+  // Espelho leve (sem clonar de novo se backup completo for iminente)
+  try {
+    const stats = contarEstatisticasProjeto(projetoLivro);
+    await gravarEspelhoLocalStorage({
+      dados: projetoLivro,
+      atualizadoEm: pacote.atualizadoEm,
+      motivo: "cache_edicao",
+      stats,
+      capituloAtual,
+      abaAtual,
+      posicaoEdicao: pos,
+      integridade: {
+        totalCaps: stats.totalCaps,
+        comTexto: stats.comTexto,
+        totalChars: stats.totalChars,
+        titulo: typeof obterNomeLivroAtivo === "function" ? obterNomeLivroAtivo() : ""
+      }
+    });
+  } catch (_) {}
+  if (agora() - ultimoSnapshotAutomaticoTs > 40000) {
     ultimoSnapshotAutomaticoTs = agora();
     await criarBackupRapido("auto_edicao");
   }
-  badge(`💾 backup local ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
-}, 600);
+  badge(`💾 offline ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`, "var(--success)");
+}, 700);
 const gravarCacheDicionario = debounce(async ()=>{ await salvarDicionarioNaPastaInterna(); }, 900);
 
 function reconstruirIndices(){
@@ -3809,20 +4146,16 @@ document.addEventListener("keydown", (e)=>{
 });
 
 window.addEventListener("beforeunload", () => {
-  try { salvarCapituloAtualNaMemoria(); } catch(_){}
-  try {
-    const pos = capturarPosicaoEdicaoAtual();
-    const serial = JSON.stringify({
-      dados: projetoLivro,
-      atualizadoEm: agora(),
-      capituloAtual,
-      abaAtual,
-      posicaoEdicao: pos,
-      motivo: "beforeunload",
-      stats: contarEstatisticasProjeto(projetoLivro)
-    });
-    if (serial.length < 3_500_000) localStorage.setItem("graphzo_espelho_rapido", serial);
-  } catch(_){}
+  flushEmergenciaOffline("beforeunload");
+});
+// pagehide é mais confiável em mobile / Safari do que beforeunload
+window.addEventListener("pagehide", () => {
+  flushEmergenciaOffline("pagehide");
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    flushEmergenciaOffline("visibilityhidden");
+  }
 });
 
 window.addEventListener("DOMContentLoaded", async ()=>{
@@ -3855,38 +4188,24 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   let veioDoCache = false;
   let posicaoRestaurar = null;
   let abaRestaurar = "editor";
+  let fonteRecuperacao = "";
 
-  const cacheProj = await dbGet("projeto");
-  if (cacheProj && cacheProj.dados && cacheProj.dados.capitulos) {
-    projetoLivro = cacheProj.dados;
-    projetoAtualizadoEm = cacheProj.atualizadoEm || 0;
-    posicaoRestaurar = cacheProj.posicaoEdicao || projetoLivro.posicaoEdicao || null;
-    abaRestaurar = cacheProj.abaAtual || posicaoRestaurar?.aba || "editor";
+  // Pede ao navegador para não evictar dados (best-effort)
+  try { await solicitarPersistenciaStorage(); } catch (_) {}
+
+  const recuperado = await recuperarProjetoOffline();
+  if (recuperado?.dados?.capitulos) {
+    projetoLivro = recuperado.dados;
+    projetoAtualizadoEm = recuperado.atualizadoEm || 0;
+    posicaoRestaurar = recuperado.posicaoEdicao || projetoLivro.posicaoEdicao || null;
+    abaRestaurar = recuperado.abaAtual || posicaoRestaurar?.aba || "editor";
     if (posicaoRestaurar?.capituloId && projetoLivro.capitulos[posicaoRestaurar.capituloId]) {
       capituloAtual = posicaoRestaurar.capituloId;
-    } else if (cacheProj.capituloAtual && projetoLivro.capitulos[cacheProj.capituloAtual]) {
-      capituloAtual = cacheProj.capituloAtual;
+    } else if (recuperado.capituloAtual && projetoLivro.capitulos[recuperado.capituloAtual]) {
+      capituloAtual = recuperado.capituloAtual;
     }
     veioDoCache = true;
-  } else {
-    try {
-      const rawLs = localStorage.getItem("graphzo_espelho_rapido");
-      if (rawLs) {
-        const parsedLs = JSON.parse(rawLs);
-        if (parsedLs?.dados?.capitulos) {
-          projetoLivro = parsedLs.dados;
-          projetoAtualizadoEm = parsedLs.atualizadoEm || 0;
-          posicaoRestaurar = parsedLs.posicaoEdicao || projetoLivro.posicaoEdicao || null;
-          abaRestaurar = parsedLs.abaAtual || posicaoRestaurar?.aba || "editor";
-          if (posicaoRestaurar?.capituloId && projetoLivro.capitulos[posicaoRestaurar.capituloId]) {
-            capituloAtual = posicaoRestaurar.capituloId;
-          } else if (parsedLs.capituloAtual && projetoLivro.capitulos[parsedLs.capituloAtual]) {
-            capituloAtual = parsedLs.capituloAtual;
-          }
-          veioDoCache = true;
-        }
-      }
-    } catch (_) {}
+    fonteRecuperacao = recuperado.fonte || "offline";
   }
 
   const dicEncontrado = await carregarDicionarioDaPastaInterna();
@@ -3923,7 +4242,8 @@ window.addEventListener("DOMContentLoaded", async ()=>{
 
   if (veioDoCache) {
     const totalCaps = Object.keys(projetoLivro.capitulos).length;
-    badge(`💾 Backup local (${totalCaps} cap.)`, "var(--accent-cyan)");
+    const fonteCurta = String(fonteRecuperacao || "local").replace(/^idb-/, "IDB ").replace(/^opfs.*/, "OPFS").replace("localStorage-espelho", "LS");
+    badge(`💾 Offline (${totalCaps} cap.) · ${fonteCurta}`, "var(--accent-cyan)");
     setTimeout(async ()=>{
       if (localStorage.getItem("gh_token")) {
         try { await listarCommitsGitHub(true); } catch(_) {}
@@ -3934,6 +4254,10 @@ window.addEventListener("DOMContentLoaded", async ()=>{
   }
 
   atualizarCaptionJanela();
+  // Snapshot inicial se veio do zero (garante pelo menos 1 camada)
+  if (!veioDoCache) {
+    try { await criarBackupRapido("boot_inicial"); } catch (_) {}
+  }
 });
 
 function aoDigitar(){
@@ -4481,7 +4805,7 @@ async function restaurarPorSHA() {
 
 async function listarBackupsLocais() {
   $("modalRecTitulo").textContent = "🗄️ BACKUPS LOCAIS RÁPIDOS";
-  $("modalRecSubtitulo").textContent = "Snapshots salvos automaticamente no navegador (IndexedDB, localStorage e OPFS)";
+  $("modalRecSubtitulo").textContent = "Camadas: IndexedDB → OPFS (rotação) → localStorage (emergência)";
   $("modalRecLista").innerHTML = `<div style="padding:16px;text-align:center;color:var(--accent-cyan)">⏳ Lendo backups locais...</div>`;
   $("modalRecuperacao").classList.add("ativo");
 
@@ -4498,12 +4822,13 @@ async function listarBackupsLocais() {
         const v = await new Promise(r => { const q = store.get(k); q.onsuccess = () => r(q.result); });
         const dados = v?.dados || v;
         if (!dados?.capitulos) continue;
-        const stats = contarEstatisticasProjeto(dados);
+        const stats = v?.stats || contarEstatisticasProjeto(dados);
         const ts = v?.atualizadoEm || (ks.includes("_") ? parseInt(ks.split("_").pop(), 10) : 0);
+        const motivo = v?.motivo ? ` · ${v.motivo}` : "";
         itens.push({
           fonte: "idb",
           chave: ks,
-          rotulo: ks === "projeto" ? "💾 Sessão Atual (IndexedDB)" : `🛡️ ${ks}`,
+          rotulo: ks === "projeto" ? "💾 Sessão Atual (IndexedDB)" : `🛡️ IDB${motivo}`,
           data: ts > 1e11 ? new Date(ts).toLocaleString("pt-BR") : "Recente",
           ts: ts || 0,
           stats,
@@ -4513,8 +4838,14 @@ async function listarBackupsLocais() {
     }
   } catch(e) { console.warn(e); }
 
+  // OPFS (legado + rotação)
   try {
-    const rawLs = localStorage.getItem("graphzo_espelho_rapido");
+    const opfsItens = await listarBackupsOPFS();
+    for (const it of opfsItens) itens.push(it);
+  } catch (e) { console.warn("[listar OPFS]", e); }
+
+  try {
+    const rawLs = localStorage.getItem(typeof LS_ESPELHO !== "undefined" ? LS_ESPELHO : "graphzo_espelho_rapido");
     if (rawLs) {
       const parsed = JSON.parse(rawLs);
       const dados = parsed?.dados || parsed;
@@ -4525,15 +4856,27 @@ async function listarBackupsLocais() {
           rotulo: "⚡ Espelho de Emergência (localStorage)",
           data: parsed?.atualizadoEm ? new Date(parsed.atualizadoEm).toLocaleString("pt-BR") : "Último fechamento",
           ts: parsed?.atualizadoEm || 0,
-          stats: contarEstatisticasProjeto(dados),
+          stats: parsed?.stats || contarEstatisticasProjeto(dados),
           dados
         });
       }
     }
   } catch(_){}
 
-  itens.sort((a, b) => b.ts - a.ts);
-  window._cacheBackupsVisuais = itens;
+  // Dedup aproximado por timestamp+comTexto (mantém a melhor fonte)
+  const vistos = new Map();
+  const dedup = [];
+  for (const it of itens.sort((a, b) => b.ts - a.ts)) {
+    const chaveDup = `${it.ts}|${it.stats?.comTexto || 0}|${it.stats?.totalChars || 0}`;
+    if (vistos.has(chaveDup)) continue;
+    vistos.set(chaveDup, true);
+    dedup.push(it);
+  }
+
+  window._cacheBackupsVisuais = dedup;
+  // reatribui para o restante da função usar `itens`
+  itens.length = 0;
+  dedup.forEach(x => itens.push(x));
 
   if (!itens.length) {
     $("modalRecLista").innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-muted)">Nenhum backup local encontrado ainda. Clique em "➕ Criar Backup Agora".</div>`;
